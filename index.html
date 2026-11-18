@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GabaritoEscolar – Sistema de Gabaritos</title>
+
+<!-- SheetJS para exportação Excel -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+/* ===================================================================
+   VARIÁVEIS E RESET
+=================================================================== */
+:root {
+  --primary:      #1a56db;
+  --primary-dark: #1e429f;
+  --primary-light:#ebf5ff;
+  --secondary:    #374151;
+  --success:      #057a55;
+  --success-light:#def7ec;
+  --danger:       #c81e1e;
+  --danger-light: #fde8e8;
+  --warning:      #b45309;
+  --warning-light:#fef3c7;
+  --gray-50:      #f9fafb;
+  --gray-100:     #f3f4f6;
+  --gray-200:     #e5e7eb;
+  --gray-300:     #d1d5db;
+  --gray-500:     #6b7280;
+  --gray-700:     #374151;
+  --gray-900:     #111827;
+  --sidebar-w:    240px;
+  --radius:       8px;
+  --shadow:       0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08);
+  --shadow-md:    0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -1px rgba(0,0,0,.06);
+  --shadow-lg:    0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -2px rgba(0,0,0,.05);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--gray-100);color:var(--gray-700);display:flex;min-height:100vh}
+
+/* ===================================================================
+   SIDEBAR
+=================================================================== */
+#sidebar{
+  width:var(--sidebar-w);min-width:var(--sidebar-w);
+  background:var(--primary-dark);
+  color:#fff;display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;height:100vh;z-index:200;
+  transition:transform .25s ease;overflow-y:auto;
+}
+#sidebar .brand{
+  padding:20px 16px 16px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+  display:flex;align-items:center;gap:10px;
+}
+#sidebar .brand svg{flex-shrink:0}
+#sidebar .brand-text{font-size:.85rem;font-weight:700;line-height:1.3}
+#sidebar .brand-text span{display:block;font-size:.7rem;font-weight:400;opacity:.7}
+
+#sidebar nav{flex:1;padding:12px 0}
+#sidebar nav a{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;color:rgba(255,255,255,.8);
+  text-decoration:none;font-size:.88rem;cursor:pointer;
+  border-left:3px solid transparent;transition:all .15s;
+}
+#sidebar nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+#sidebar nav a.active{background:rgba(255,255,255,.15);color:#fff;border-left-color:#fff;font-weight:600}
+#sidebar nav a svg{flex-shrink:0;width:18px;height:18px}
+
+#sidebar .sidebar-footer{
+  padding:12px 16px;border-top:1px solid rgba(255,255,255,.12);
+  font-size:.72rem;opacity:.6;line-height:1.5;
+}
+
+/* Toggle para mobile */
+#menu-toggle{display:none;position:fixed;top:12px;left:12px;z-index:300;
+  background:var(--primary-dark);border:none;border-radius:6px;padding:8px;cursor:pointer;color:#fff}
+#sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:190}
+
+/* ===================================================================
+   CONTEÚDO PRINCIPAL
+=================================================================== */
+#main{flex:1;margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-height:100vh}
+
+.topbar{
+  background:#fff;border-bottom:1px solid var(--gray-200);
+  padding:14px 24px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;box-shadow:var(--shadow);
+}
+.topbar h1{font-size:1.1rem;font-weight:600;color:var(--gray-900)}
+.topbar .topbar-right{font-size:.8rem;color:var(--gray-500)}
+
+.content{padding:24px;flex:1}
+
+/* ===================================================================
+   VIEWS / PÁGINAS
+=================================================================== */
+.view{display:none}
+.view.active{display:block}
+
+/* ===================================================================
+   CARDS E GRIDS
+=================================================================== */
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
+.card-title{font-size:1rem;font-weight:600;color:var(--gray-900);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;gap:8px}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+.stat-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;display:flex;align-items:center;gap:16px}
+.stat-icon{width:48px;height:48px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stat-icon.blue{background:var(--primary-light);color:var(--primary)}
+.stat-icon.green{background:var(--success-light);color:var(--success)}
+.stat-icon.amber{background:var(--warning-light);color:var(--warning)}
+.stat-icon.red{background:var(--danger-light);color:var(--danger)}
+.stat-info .stat-value{font-size:1.6rem;font-weight:700;color:var(--gray-900)}
+.stat-info .stat-label{font-size:.78rem;color:var(--gray-500);margin-top:2px}
+
+/* ===================================================================
+   FORMULÁRIOS
+=================================================================== */
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:.83rem;font-weight:600;color:var(--gray-700);margin-bottom:5px}
+.form-control{
+  width:100%;padding:9px 12px;border:1.5px solid var(--gray-300);
+  border-radius:6px;font-size:.88rem;color:var(--gray-900);
+  background:#fff;transition:border-color .15s,box-shadow .15s;
+  font-family:inherit;
+}
+.form-control:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,86,219,.15)}
+.form-control.error{border-color:var(--danger)}
+.form-hint{font-size:.75rem;color:var(--gray-500);margin-top:4px}
+select.form-control{cursor:pointer}
+textarea.form-control{resize:vertical;min-height:80px}
+
+/* ===================================================================
+   BOTÕES
+=================================================================== */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 16px;border-radius:6px;font-size:.88rem;font-weight:600;
+  border:none;cursor:pointer;transition:all .15s;text-decoration:none;
+  font-family:inherit;white-space:nowrap;
+}
+.btn svg{width:16px;height:16px;flex-shrink:0}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#046c4e}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#9b1c1c}
+.btn-warning{background:#d97706;color:#fff}
+.btn-warning:hover{background:#b45309}
+.btn-secondary{background:var(--gray-100);color:var(--gray-700);border:1.5px solid var(--gray-300)}
+.btn-secondary:hover{background:var(--gray-200)}
+.btn-outline{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-outline:hover{background:var(--primary-light)}
+.btn-sm{padding:6px 11px;font-size:.8rem}
+.btn-xs{padding:4px 8px;font-size:.75rem}
+.btn-block{width:100%;justify-content:center}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ===================================================================
+   TABELAS
+=================================================================== */
+.table-container{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--gray-200)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+thead{background:var(--gray-50)}
+th{padding:10px 14px;text-align:left;font-weight:600;color:var(--gray-700);border-bottom:1px solid var(--gray-200);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--gray-200);color:var(--gray-700);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--gray-50)}
+.td-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ===================================================================
+   BADGES E STATUS
+=================================================================== */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:.75rem;font-weight:600}
+.badge-blue{background:var(--primary-light);color:var(--primary)}
+.badge-green{background:var(--success-light);color:var(--success)}
+.badge-red{background:var(--danger-light);color:var(--danger)}
+.badge-amber{background:var(--warning-light);color:var(--warning)}
+.badge-gray{background:var(--gray-100);color:var(--gray-500)}
+
+/* ===================================================================
+   ALERTAS / TOAST
+=================================================================== */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{
+  min-width:280px;max-width:380px;padding:12px 16px;border-radius:var(--radius);
+  box-shadow:var(--shadow-lg);font-size:.85rem;font-weight:500;
+  display:flex;align-items:center;gap:10px;color:#fff;
+  animation:slideIn .3s ease;
+}
+.toast.success{background:#065f46}
+.toast.error{background:#991b1b}
+.toast.warning{background:#92400e}
+.toast.info{background:#1e3a8a}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fadeOut{to{opacity:0;transform:translateX(120%)}}
+
+/* ===================================================================
+   MODAL
+=================================================================== */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:500;align-items:center;justify-content:center;padding:16px;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);
+  width:100%;max-width:620px;max-height:90vh;display:flex;flex-direction:column;
+}
+.modal.modal-lg{max-width:900px}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-header h3{font-size:1rem;font-weight:600;color:var(--gray-900)}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--gray-500);padding:4px;border-radius:4px;display:flex}
+.modal-close:hover{background:var(--gray-100);color:var(--gray-900)}
+.modal-body{padding:20px;overflow-y:auto;flex:1}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--gray-200);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
+
+/* ===================================================================
+   CORREÇÃO – ALTERNATIVAS
+=================================================================== */
+.correcao-questao{margin-bottom:12px;padding:12px;border:1.5px solid var(--gray-200);border-radius:6px;background:#fff;transition:border-color .15s}
+.correcao-questao.acerto{border-color:#84fab0;background:#f0fdf4}
+.correcao-questao.erro{border-color:#fca5a5;background:#fef2f2}
+.correcao-questao.branco{border-color:var(--gray-200);background:var(--gray-50)}
+.correcao-questao.anulada{border-color:#fcd34d;background:#fffbeb}
+.q-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.q-num{width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0}
+.q-alts{display:flex;gap:6px;flex-wrap:wrap}
+.alt-btn{
+  width:36px;height:36px;border-radius:50%;border:2px solid var(--gray-300);
+  background:#fff;font-weight:700;font-size:.88rem;cursor:pointer;
+  transition:all .15s;display:flex;align-items:center;justify-content:center;
+  font-family:inherit;
+}
+.alt-btn:hover{border-color:var(--primary);color:var(--primary)}
+.alt-btn.selected{background:var(--primary);border-color:var(--primary);color:#fff}
+.alt-btn.correct{background:var(--success);border-color:var(--success);color:#fff}
+.alt-btn.wrong{background:var(--danger);border-color:var(--danger);color:#fff}
+
+/* ===================================================================
+   RESULTADO DETALHADO
+=================================================================== */
+.res-q{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:6px;font-size:.8rem;font-weight:700;margin:2px}
+.res-q.acerto{background:var(--success-light);color:var(--success)}
+.res-q.erro{background:var(--danger-light);color:var(--danger)}
+.res-q.branco{background:var(--gray-100);color:var(--gray-500)}
+.res-q.anulada{background:var(--warning-light);color:var(--warning)}
+
+/* ===================================================================
+   FOLHA DE GABARITO (IMPRESSÃO)
+=================================================================== */
+#folha-preview{display:none}
+#folha-print-area{
+  width:210mm;min-height:297mm;padding:12mm 15mm;
+  background:#fff;margin:0 auto;box-shadow:var(--shadow-lg);
+  font-family:'Times New Roman',serif;
+}
+.folha-cabecalho{text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
+.folha-escola{font-size:14pt;font-weight:bold;text-transform:uppercase;letter-spacing:.5px}
+.folha-prova{font-size:12pt;font-weight:bold;margin:4px 0}
+.folha-info{font-size:9pt;color:#333}
+.folha-candidato{border:1px solid #000;padding:8px 10px;margin-bottom:10px;border-radius:4px}
+.folha-candidato h3{font-size:9pt;font-weight:bold;text-transform:uppercase;margin-bottom:6px;color:#222;border-bottom:1px solid #ccc;padding-bottom:4px}
+.campo-linha{display:flex;align-items:flex-end;gap:8px;margin-bottom:7px;font-size:9pt}
+.campo-linha label{white-space:nowrap;font-weight:bold;min-width:80px}
+.linha-escrita{flex:1;border-bottom:1px solid #333;min-height:18px}
+.folha-questoes{margin-top:8px}
+.folha-questoes h3{font-size:9pt;font-weight:bold;text-transform:uppercase;margin-bottom:6px;border-bottom:1px solid #333;padding-bottom:3px}
+.questoes-colunas{display:grid;gap:0}
+.questao-linha{display:flex;align-items:center;gap:6px;padding:3px 4px;font-size:8.5pt;border-bottom:1px dotted #ccc}
+.questao-linha:last-child{border-bottom:none}
+.q-numero{min-width:24px;font-weight:bold;text-align:right}
+.q-circulo{
+  width:16px;height:16px;border-radius:50%;border:1.5px solid #333;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:7pt;font-weight:bold;flex-shrink:0;
+}
+.folha-rodape{margin-top:10px;border-top:1px solid #999;padding-top:5px;font-size:7.5pt;color:#555;display:flex;justify-content:space-between}
+
+/* ===================================================================
+   CONFIGURAÇÕES
+=================================================================== */
+.settings-section{margin-bottom:24px}
+.settings-section h3{font-size:.9rem;font-weight:600;color:var(--gray-900);margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--gray-200)}
+
+/* ===================================================================
+   BARRA DE PESQUISA E FILTROS
+=================================================================== */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-end}
+.filter-bar .form-group{margin-bottom:0;flex:1;min-width:160px}
+
+/* ===================================================================
+   EMPTY STATE
+=================================================================== */
+.empty-state{text-align:center;padding:48px 24px;color:var(--gray-500)}
+.empty-state svg{width:52px;height:52px;margin-bottom:12px;opacity:.4}
+.empty-state h3{font-size:1rem;font-weight:600;color:var(--gray-700);margin-bottom:6px}
+.empty-state p{font-size:.85rem}
+
+/* ===================================================================
+   IMPORT DROP ZONE
+=================================================================== */
+.drop-zone{
+  border:2px dashed var(--gray-300);border-radius:var(--radius);
+  padding:32px;text-align:center;cursor:pointer;transition:all .2s;
+  background:var(--gray-50);
+}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--primary);background:var(--primary-light)}
+.drop-zone svg{width:36px;height:36px;color:var(--gray-400);margin-bottom:8px}
+.drop-zone p{font-size:.85rem;color:var(--gray-500)}
+.drop-zone strong{color:var(--primary)}
+
+/* ===================================================================
+   PROGRESSO
+=================================================================== */
+.progress-bar{height:8px;background:var(--gray-200);border-radius:999px;overflow:hidden;margin:6px 0}
+.progress-fill{height:100%;background:var(--primary);border-radius:999px;transition:width .3s}
+
+/* ===================================================================
+   NOTA DISPLAY
+=================================================================== */
+.nota-display{text-align:center;padding:16px;background:var(--primary-light);border-radius:var(--radius);margin-bottom:16px}
+.nota-display .nota-valor{font-size:3rem;font-weight:800;color:var(--primary);line-height:1}
+.nota-display .nota-label{font-size:.8rem;color:var(--gray-500);margin-top:4px}
+
+/* ===================================================================
+   RESPONSIVO
+=================================================================== */
+@media(max-width:900px){
+  .grid-4{grid-template-columns:1fr 1fr}
+  .grid-3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #sidebar-overlay.open{display:block}
+  #main{margin-left:0}
+  #menu-toggle{display:flex}
+  .content{padding:16px}
+}
+
+/* ===================================================================
+   IMPRESSÃO
+=================================================================== */
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  #sidebar,#main>.topbar,.no-print,#menu-toggle,#sidebar-overlay{display:none!important}
+  #main{margin-left:0!important}
+  .content{padding:0!important}
+  body{background:#fff!important}
+  #folha-print-area{box-shadow:none!important;margin:0!important;width:100%!important;padding:12mm 15mm!important}
+  .view:not(#view-gerador){display:none!important}
+  #view-gerador .card:not(#card-folha-preview){display:none!important}
+  #folha-preview{display:block!important}
+  #card-folha-preview{box-shadow:none!important;border:none!important;padding:0!important}
+  @page{size:A4;margin:0}
+}
+
+/* ===================================================================
+   MISC
+=================================================================== */
+.separator{height:1px;background:var(--gray-200);margin:16px 0}
+.text-center{text-align:center}
+.text-right{text-align:right}
+.text-muted{color:var(--gray-500);font-size:.82rem}
+.fw-bold{font-weight:700}
+.mt-8{margin-top:8px}
+.mt-16{margin-top:16px}
+.d-flex{display:flex}
+.align-center{align-items:center}
+.gap-8{gap:8px}
+.flex-1{flex:1}
+.w-full{width:100%}
+details>summary{cursor:pointer;font-weight:600;padding:6px 0;user-select:none}
+details[open]>summary{color:var(--primary)}
+hr{border:none;border-top:1px solid var(--gray-200);margin:12px 0}
+
+/* Tabs */
+.tabs{display:flex;border-bottom:2px solid var(--gray-200);margin-bottom:20px;gap:0}
+.tab-btn{padding:9px 18px;background:none;border:none;cursor:pointer;font-size:.88rem;font-weight:600;color:var(--gray-500);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s;font-family:inherit}
+.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary)}
+.tab-btn:hover:not(.active){color:var(--gray-700)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* Questão manual no gabarito */
+.gabarito-manual-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:8px;border:1px solid var(--gray-200);border-radius:6px;background:var(--gray-50)}
+.gabarito-manual-row .q-n{min-width:24px;font-weight:700;font-size:.85rem;color:var(--gray-700)}
+</style>
+</head>
+<body>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div id="toast-container"></div>
+
+<!-- ===== MENU TOGGLE (MOBILE) ===== -->
+<button id="menu-toggle" onclick="toggleSidebar()" aria-label="Menu">
+  <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+</button>
+<div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- ===== SIDEBAR ===== -->
+<aside id="sidebar">
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="8" fill="rgba(255,255,255,0.15)"/>
+      <rect x="6" y="8" width="20" height="2.5" rx="1.25" fill="white"/>
+      <rect x="6" y="13" width="20" height="2.5" rx="1.25" fill="white"/>
+      <rect x="6" y="18" width="14" height="2.5" rx="1.25" fill="white"/>
+      <circle cx="24" cy="22" r="4" fill="#34d399"/>
+      <path d="M22 22l1.5 1.5L26 20" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand-text">GabaritoEscolar<span>Sistema de Avaliações</span></div>
+  </div>
+  <nav id="sidenav">
+    <a onclick="navTo('dashboard')" class="active" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a onclick="navTo('gerador')" data-page="gerador">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/><path d="M9 12h6M9 16h4"/></svg>
+      Gerar Gabarito
+    </a>
+    <a onclick="navTo('provas')" data-page="provas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1"/><path d="M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"/></svg>
+      Gerenciar Provas
+    </a>
+    <a onclick="navTo('gabaritos')" data-page="gabaritos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/><polyline points="9 12 11 14 15 10"/></svg>
+      Gabaritos Oficiais
+    </a>
+    <a onclick="navTo('correcao')" data-page="correcao">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Corrigir Avaliações
+    </a>
+    <a onclick="navTo('resultados')" data-page="resultados">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Resultados
+    </a>
+    <a onclick="navTo('config')" data-page="config">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Configurações
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    ⚠️ Dados armazenados neste navegador.<br>Não são sincronizados entre computadores.
+  </div>
+</aside>
+
+<!-- ===== MAIN ===== -->
+<div id="main">
+  <div class="topbar">
+    <h1 id="topbar-title">Dashboard</h1>
+    <div class="topbar-right" id="topbar-date"></div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===================== DASHBOARD ===================== -->
+    <div id="view-dashboard" class="view active">
+      <div class="grid-4" style="margin-bottom:20px" id="dash-stats"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Acesso Rápido
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <button class="btn btn-primary btn-block" onclick="navTo('gerador')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Nova Folha
+            </button>
+            <button class="btn btn-outline btn-block" onclick="navTo('gabaritos')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Novo Gabarito
+            </button>
+            <button class="btn btn-secondary btn-block" onclick="navTo('provas')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Nova Prova
+            </button>
+            <button class="btn btn-secondary btn-block" onclick="navTo('correcao')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+              Corrigir
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Últimas Correções
+          </div>
+          <div id="dash-ultimas"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== GERADOR DE GABARITO ===================== -->
+    <div id="view-gerador" class="view">
+      <div class="grid-2">
+        <div>
+          <!-- Configurações -->
+          <div class="card">
+            <div class="card-title">⚙️ Configurações da Folha</div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Nome da Escola *</label>
+                <input id="g-escola" class="form-control" placeholder="Ex.: E.M. João da Silva" value="">
+              </div>
+              <div class="form-group">
+                <label>Nome da Prova / Avaliação *</label>
+                <input id="g-prova" class="form-control" placeholder="Ex.: 1ª Avaliação Bimestral">
+              </div>
+              <div class="form-group">
+                <label>Disciplina / Componente</label>
+                <input id="g-disciplina" class="form-control" placeholder="Ex.: Língua Portuguesa">
+              </div>
+              <div class="form-group">
+                <label>Turma</label>
+                <input id="g-turma" class="form-control" placeholder="Ex.: 9º Ano A">
+              </div>
+              <div class="form-group">
+                <label>Data de Aplicação</label>
+                <input id="g-data" class="form-control" type="date">
+              </div>
+              <div class="form-group">
+                <label>Código da Prova</label>
+                <input id="g-codigo" class="form-control" placeholder="Ex.: P2024-001">
+              </div>
+              <div class="form-group">
+                <label>Quantidade de Questões *</label>
+                <input id="g-qtd" class="form-control" type="number" min="1" max="200" value="20">
+              </div>
+              <div class="form-group">
+                <label>Alternativas por Questão *</label>
+                <select id="g-alts" class="form-control">
+                  <option value="2">2 (A – B)</option>
+                  <option value="3">3 (A – C)</option>
+                  <option value="4">4 (A – D)</option>
+                  <option value="5" selected>5 (A – E)</option>
+                  <option value="6">6 (A – F)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Instruções / Observações (opcional)</label>
+              <textarea id="g-instrucoes" class="form-control" rows="3" placeholder="Ex.: Utilize caneta azul ou preta. Marque apenas uma alternativa por questão."></textarea>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-primary" onclick="gerarFolha()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/></svg>
+                Gerar Folha
+              </button>
+              <button class="btn btn-secondary" onclick="limparGerador()">🗑️ Limpar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview / Impressão -->
+        <div>
+          <div class="card" id="card-folha-preview">
+            <div class="card-title no-print">🖨️ Visualização e Impressão</div>
+            <div class="btn-group no-print" id="btns-impressao" style="margin-bottom:16px;display:none">
+              <button class="btn btn-success" onclick="imprimirFolha()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Imprimir / Salvar PDF
+              </button>
+              <button class="btn btn-secondary" onclick="document.getElementById('folha-preview').style.display='none';document.getElementById('btns-impressao').style.display='none'">Ocultar</button>
+            </div>
+            <div id="folha-preview">
+              <div id="folha-print-area"></div>
+            </div>
+            <div id="gerador-placeholder" style="text-align:center;padding:48px 24px;color:var(--gray-500)">
+              <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:12px;opacity:.4"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/><path d="M9 12h6M9 16h4"/></svg>
+              <p>Configure e clique em <strong>Gerar Folha</strong><br>para visualizar a pré-visualização aqui.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== GERENCIAR PROVAS ===================== -->
+    <div id="view-provas" class="view">
+      <div class="card">
+        <div class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Cadastrar Nova Prova
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Nome da Prova *</label>
+            <input id="p-nome" class="form-control" placeholder="Ex.: 1ª Avaliação – 1º Bimestre">
+          </div>
+          <div class="form-group">
+            <label>Disciplina / Componente *</label>
+            <input id="p-disciplina" class="form-control" placeholder="Ex.: Matemática">
+          </div>
+          <div class="form-group">
+            <label>Turma *</label>
+            <input id="p-turma" class="form-control" placeholder="Ex.: 7º Ano B">
+          </div>
+          <div class="form-group">
+            <label>Data da Avaliação</label>
+            <input id="p-data" class="form-control" type="date">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Arquivo da Prova (PDF, DOCX, Imagem)</label>
+          <div class="drop-zone" id="prova-drop" onclick="document.getElementById('p-arquivo').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <p><strong>Clique para selecionar</strong> ou arraste o arquivo aqui</p>
+            <p style="font-size:.75rem;margin-top:4px">PDF, DOCX, JPG, PNG – máx. 50MB</p>
+          </div>
+          <input type="file" id="p-arquivo" style="display:none" accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.gif" onchange="onProvaFileSelect(this)">
+          <div id="p-arquivo-info" class="form-hint" style="margin-top:6px"></div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="salvarProva()">💾 Salvar Prova</button>
+          <button class="btn btn-secondary" onclick="limparFormProva()">🗑️ Limpar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Provas Cadastradas</div>
+        <div class="filter-bar">
+          <div class="form-group"><label>Buscar</label><input id="provas-search" class="form-control" placeholder="Nome ou disciplina…" oninput="renderProvas()"></div>
+          <div class="form-group"><label>Turma</label><input id="provas-turma-filter" class="form-control" placeholder="Turma…" oninput="renderProvas()"></div>
+        </div>
+        <div id="provas-lista"></div>
+      </div>
+    </div>
+
+    <!-- ===================== GABARITOS OFICIAIS ===================== -->
+    <div id="view-gabaritos" class="view">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('gabaritos','manual')">✏️ Cadastro Manual</button>
+        <button class="tab-btn" onclick="switchTab('gabaritos','importar')">📂 Importar JSON/CSV</button>
+        <button class="tab-btn" onclick="switchTab('gabaritos','lista')">📋 Gabaritos Cadastrados</button>
+      </div>
+
+      <!-- Manual -->
+      <div class="tab-panel active" id="tab-gabaritos-manual">
+        <div class="card">
+          <div class="card-title">✏️ Cadastrar Gabarito Manualmente</div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Nome do Gabarito *</label>
+              <input id="gab-nome" class="form-control" placeholder="Ex.: Avaliação Geral 2026">
+            </div>
+            <div class="form-group">
+              <label>Prova Associada</label>
+              <select id="gab-prova" class="form-control"><option value="">— Selecione —</option></select>
+            </div>
+            <div class="form-group">
+              <label>Total de Questões *</label>
+              <input id="gab-total" class="form-control" type="number" min="1" max="200" value="10" oninput="renderGabaritoManualRows()">
+            </div>
+            <div class="form-group">
+              <label>Alternativas por Questão *</label>
+              <select id="gab-alts" class="form-control" onchange="renderGabaritoManualRows()">
+                <option value="2">2 (A–B)</option>
+                <option value="3">3 (A–C)</option>
+                <option value="4">4 (A–D)</option>
+                <option value="5" selected>5 (A–E)</option>
+                <option value="6">6 (A–F)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Componentes Curriculares</label>
+            <div class="form-hint">Informe os intervalos de questões para cada componente. Deixe vazio para usar um único componente "Geral".</div>
+          </div>
+          <div id="gab-componentes-area" style="margin-bottom:12px">
+            <div id="gab-componentes-list"></div>
+            <button class="btn btn-secondary btn-sm mt-8" onclick="addComponenteManual()">+ Adicionar Componente</button>
+          </div>
+          <hr>
+          <div class="card-title" style="margin-top:8px">Respostas por Questão</div>
+          <div id="gabarito-manual-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;max-height:400px;overflow-y:auto;padding:4px"></div>
+          <div class="btn-group" style="margin-top:16px">
+            <button class="btn btn-primary" onclick="salvarGabaritoManual()">💾 Salvar Gabarito</button>
+            <button class="btn btn-secondary" onclick="limparGabaritoManual()">🗑️ Limpar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Importar -->
+      <div class="tab-panel" id="tab-gabaritos-importar">
+        <div class="card">
+          <div class="card-title">📂 Importar Gabarito (JSON ou CSV)</div>
+          <div class="drop-zone" id="gab-drop" onclick="document.getElementById('gab-arquivo').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <p><strong>Clique para selecionar</strong> ou arraste o arquivo aqui</p>
+            <p style="font-size:.75rem;margin-top:4px">Formatos aceitos: .json, .csv</p>
+          </div>
+          <input type="file" id="gab-arquivo" style="display:none" accept=".json,.csv" onchange="importarGabaritoArquivo(this)">
+          <div id="gab-import-preview" style="margin-top:16px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📄 Formato JSON de Referência</div>
+          <pre style="background:var(--gray-50);padding:14px;border-radius:6px;font-size:.8rem;overflow-x:auto;border:1px solid var(--gray-200)">{
+  "prova": "Avaliação Geral 2026",
+  "totalQuestoes": 20,
+  "alternativas": 5,
+  "componentes": [
+    {
+      "nome": "Língua Portuguesa",
+      "questoes": [
+        { "numero": 1, "resposta": "A", "valor": 1 },
+        { "numero": 2, "resposta": "C", "valor": 1 }
+      ]
+    },
+    {
+      "nome": "Matemática",
+      "questoes": [
+        { "numero": 3, "resposta": "B", "valor": 1 },
+        { "numero": 4, "resposta": "D", "valor": 1 }
+      ]
+    }
+  ]
+}</pre>
+        </div>
+      </div>
+
+      <!-- Lista -->
+      <div class="tab-panel" id="tab-gabaritos-lista">
+        <div class="card">
+          <div class="card-title">📋 Gabaritos Cadastrados</div>
+          <div id="gabaritos-lista"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== CORRIGIR AVALIAÇÕES ===================== -->
+    <div id="view-correcao" class="view">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('correcao','setup')">⚙️ Configurar</button>
+        <button class="tab-btn" onclick="switchTab('correcao','manual')">✍️ Correção Manual</button>
+        <button class="tab-btn" onclick="switchTab('correcao','historico')">📋 Histórico</button>
+      </div>
+
+      <!-- Setup -->
+      <div class="tab-panel active" id="tab-correcao-setup">
+        <div class="card">
+          <div class="card-title">🎯 Nova Correção</div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Selecionar Gabarito Oficial *</label>
+              <select id="corr-gabarito" class="form-control" onchange="onCorrecaoGabaritoChange()"><option value="">— Selecione —</option></select>
+            </div>
+            <div class="form-group">
+              <label>Prova</label>
+              <input id="corr-prova-info" class="form-control" readonly placeholder="Associada ao gabarito">
+            </div>
+            <div class="form-group">
+              <label>Nome do Candidato *</label>
+              <input id="corr-candidato" class="form-control" placeholder="Nome completo">
+            </div>
+            <div class="form-group">
+              <label>Turma</label>
+              <input id="corr-turma" class="form-control" placeholder="Ex.: 9º Ano A">
+            </div>
+          </div>
+          <div id="corr-gab-resumo" style="display:none" class="card" style="background:var(--gray-50);padding:12px;border:1px solid var(--gray-200);margin-bottom:12px">
+            <strong>Gabarito selecionado:</strong> <span id="corr-gab-nome"></span><br>
+            <span class="text-muted" id="corr-gab-info"></span>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="iniciarCorrecaoManual()">✍️ Iniciar Correção Manual</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manual -->
+      <div class="tab-panel" id="tab-correcao-manual">
+        <div id="correcao-manual-area"></div>
+      </div>
+
+      <!-- Histórico -->
+      <div class="tab-panel" id="tab-correcao-historico">
+        <div class="card">
+          <div class="card-title">📋 Histórico de Correções</div>
+          <div id="correcao-historico-lista"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== RESULTADOS ===================== -->
+    <div id="view-resultados" class="view">
+      <div class="card">
+        <div class="card-title">🔍 Filtros</div>
+        <div class="filter-bar">
+          <div class="form-group flex-1"><label>Candidato</label><input id="res-search" class="form-control" placeholder="Buscar por nome…" oninput="renderResultados()"></div>
+          <div class="form-group"><label>Prova</label><select id="res-prova-filter" class="form-control" onchange="renderResultados()"><option value="">Todas</option></select></div>
+          <div class="form-group"><label>Turma</label><input id="res-turma-filter" class="form-control" placeholder="Turma…" oninput="renderResultados()"></div>
+          <div class="form-group"><label>Ordenar por</label>
+            <select id="res-sort" class="form-control" onchange="renderResultados()">
+              <option value="nome">Nome</option>
+              <option value="nota-desc">Maior Nota</option>
+              <option value="nota-asc">Menor Nota</option>
+              <option value="data">Data</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group no-print" style="margin-bottom:12px">
+          <button class="btn btn-secondary btn-sm" onclick="exportarCSV()">📄 Exportar CSV</button>
+          <button class="btn btn-secondary btn-sm" onclick="exportarExcel()">📊 Exportar Excel</button>
+          <button class="btn btn-secondary btn-sm" onclick="imprimirResultados()">🖨️ Imprimir</button>
+        </div>
+        <div id="resultados-tabela"></div>
+      </div>
+    </div>
+
+    <!-- ===================== CONFIGURAÇÕES ===================== -->
+    <div id="view-config" class="view">
+      <div class="card">
+        <div class="card-title">⚙️ Configurações Gerais</div>
+        <div class="settings-section">
+          <h3>Instituição</h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Nome da Escola (padrão)</label>
+              <input id="cfg-escola" class="form-control" placeholder="Nome da instituição">
+            </div>
+            <div class="form-group">
+              <label>Cidade / UF</label>
+              <input id="cfg-cidade" class="form-control" placeholder="Ex.: São Paulo – SP">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Cabeçalho Padrão da Folha</label>
+            <textarea id="cfg-cabecalho" class="form-control" rows="2" placeholder="Ex.: Secretaria Municipal de Educação"></textarea>
+          </div>
+        </div>
+        <div class="settings-section">
+          <h3>Notas</h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Escala de Notas</label>
+              <select id="cfg-escala" class="form-control">
+                <option value="pontos">Soma direta dos pontos</option>
+                <option value="0-10">Escala 0 – 10</option>
+                <option value="0-100">Escala 0 – 100</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nota mínima para aprovação</label>
+              <input id="cfg-minima" class="form-control" type="number" step="0.1" min="0" placeholder="Ex.: 5.0">
+            </div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <h3>Dados</h3>
+          <div class="btn-group">
+            <button class="btn btn-secondary btn-sm" onclick="exportarBackup()">💾 Exportar Backup (JSON)</button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('import-backup-file').click()">📂 Importar Backup</button>
+            <input type="file" id="import-backup-file" style="display:none" accept=".json" onchange="importarBackup(this)">
+            <button class="btn btn-danger btn-sm" onclick="limparTodosDados()">⚠️ Limpar Todos os Dados</button>
+          </div>
+          <p class="form-hint" style="margin-top:8px">⚠️ Os dados ficam armazenados neste navegador e não são sincronizados entre computadores.</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="salvarConfiguracoes()">💾 Salvar Configurações</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ===================== MODAL – DETALHES CORREÇÃO ===================== -->
+<div class="modal-overlay" id="modal-detalhes">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3>📊 Resultado Detalhado</h3>
+      <button class="modal-close" onclick="closeModal('modal-detalhes')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modal-detalhes-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-detalhes')">Fechar</button>
+      <button class="btn btn-primary" onclick="imprimirDetalhe()">🖨️ Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL – VER GABARITO ===================== -->
+<div class="modal-overlay" id="modal-gabarito">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="modal-gab-title">Gabarito Oficial</h3>
+      <button class="modal-close" onclick="closeModal('modal-gabarito')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modal-gabarito-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-gabarito')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL – CONFIRMAR EXCLUSÃO ===================== -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h3>⚠️ Confirmar Exclusão</h3>
+      <button class="modal-close" onclick="closeModal('modal-confirm')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="modal-confirm-text">Tem certeza que deseja excluir este item?</p>
+      <p class="text-muted" style="margin-top:6px">Esta ação não pode ser desfeita.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-confirm')">Cancelar</button>
+      <button class="btn btn-danger" id="modal-confirm-btn">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================================================================
+   CONFIGURAÇÕES GLOBAIS
+=================================================================== */
+const APP_VERSION = '1.0.0';
+const DB_NAME = 'GabaritoEscolarDB';
+const DB_VERSION = 1;
+const LETTERS = ['A','B','C','D','E','F'];
+
+let db = null;
+let currentCorrecaoGabarito = null;
+let currentCorrecaoRespostas = {};
+let componentesManual = [];
+
+/* ===================================================================
+   INDEXEDDB – INICIALIZAÇÃO
+=================================================================== */
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('provas'))
+        d.createObjectStore('provas', { keyPath: 'id', autoIncrement: true });
+      if (!d.objectStoreNames.contains('gabaritos'))
+        d.createObjectStore('gabaritos', { keyPath: 'id', autoIncrement: true });
+      if (!d.objectStoreNames.contains('correcoes'))
+        d.createObjectStore('correcoes', { keyPath: 'id', autoIncrement: true });
+      if (!d.objectStoreNames.contains('config'))
+        d.createObjectStore('config', { keyPath: 'chave' });
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+function dbGet(store, id) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).get(id);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+
+function dbGetAll(store) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+
+function dbPut(store, obj) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).put(obj);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+
+function dbAdd(store, obj) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).add(obj);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+
+function dbDelete(store, id) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).delete(id);
+    req.onsuccess = () => res();
+    req.onerror = () => rej(req.error);
+  });
+}
+
+async function dbGetConfig(chave, def = '') {
+  const r = await dbGet('config', chave);
+  return r ? r.valor : def;
+}
+
+async function dbSetConfig(chave, valor) {
+  await dbPut('config', { chave, valor });
+}
+
+/* ===================================================================
+   NAVEGAÇÃO
+=================================================================== */
+const PAGE_TITLES = {
+  dashboard: 'Dashboard',
+  gerador: 'Gerar Folha de Gabarito',
+  provas: 'Gerenciar Provas',
+  gabaritos: 'Gabaritos Oficiais',
+  correcao: 'Corrigir Avaliações',
+  resultados: 'Resultados e Relatórios',
+  config: 'Configurações',
+};
+
+function navTo(page) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('#sidenav a').forEach(a => a.classList.remove('active'));
+  const v = document.getElementById('view-' + page);
+  if (v) v.classList.add('active');
+  const a = document.querySelector(`#sidenav a[data-page="${page}"]`);
+  if (a) a.classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[page] || page;
+
+  // Fechar sidebar no mobile
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+
+  // Atualizar dados ao entrar em cada módulo
+  if (page === 'dashboard') updateDashboard();
+  if (page === 'provas') renderProvas();
+  if (page === 'gabaritos') { renderGabaritosLista(); populateGabProvaSelect(); renderGabaritoManualRows(); }
+  if (page === 'correcao') { populateCorrecaoSelects(); renderCorrecaoHistorico(); }
+  if (page === 'resultados') { populateResultadosFilters(); renderResultados(); }
+  if (page === 'config') loadConfig();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+
+function switchTab(group, tab) {
+  const panels = document.querySelectorAll(`[id^="tab-${group}-"]`);
+  panels.forEach(p => p.classList.remove('active'));
+  const target = document.getElementById(`tab-${group}-${tab}`);
+  if (target) target.classList.add('active');
+  // Atualizar botões de tab dentro da view ativa
+  const view = document.getElementById(`view-${group}`);
+  if (view) {
+    view.querySelectorAll('.tab-btn').forEach((btn, i) => {
+      btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(`'${tab}'`));
+    });
+  }
+}
+
+/* ===================================================================
+   TOAST NOTIFICATIONS
+=================================================================== */
+function toast(msg, type = 'info', duration = 3500) {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icon = { success:'✅', error:'❌', warning:'⚠️', info:'ℹ️' }[type] || 'ℹ️';
+  t.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => {
+    t.style.animation = 'fadeOut .3s ease forwards';
+    setTimeout(() => t.remove(), 300);
+  }, duration);
+}
+
+/* ===================================================================
+   MODAIS
+=================================================================== */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function confirmar(texto, callback) {
+  document.getElementById('modal-confirm-text').textContent = texto;
+  const btn = document.getElementById('modal-confirm-btn');
+  btn.onclick = () => { closeModal('modal-confirm'); callback(); };
+  openModal('modal-confirm');
+}
+
+/* ===================================================================
+   DASHBOARD
+=================================================================== */
+async function updateDashboard() {
+  const [provas, gabaritos, correcoes] = await Promise.all([
+    dbGetAll('provas'), dbGetAll('gabaritos'), dbGetAll('correcoes')
+  ]);
+  const candidatosUnicos = new Set(correcoes.map(c => c.candidato?.toLowerCase())).size;
+  const stats = [
+    { label: 'Provas Cadastradas', value: provas.length, icon: '📂', cls: 'blue' },
+    { label: 'Gabaritos Oficiais', value: gabaritos.length, icon: '✅', cls: 'green' },
+    { label: 'Candidatos Corrigidos', value: candidatosUnicos, icon: '👤', cls: 'amber' },
+    { label: 'Avaliações Realizadas', value: correcoes.length, icon: '📊', cls: 'red' },
+  ];
+  document.getElementById('dash-stats').innerHTML = stats.map(s => `
+    <div class="stat-card">
+      <div class="stat-icon ${s.cls}">${s.icon}</div>
+      <div class="stat-info">
+        <div class="stat-value">${s.value}</div>
+        <div class="stat-label">${s.label}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const ultimas = correcoes.slice(-5).reverse();
+  const el = document.getElementById('dash-ultimas');
+  if (!ultimas.length) {
+    el.innerHTML = '<div class="empty-state" style="padding:24px"><p>Nenhuma correção realizada.</p></div>';
+    return;
+  }
+  el.innerHTML = `<div class="table-container"><table>
+    <thead><tr><th>Candidato</th><th>Gabarito</th><th>Nota</th><th>Data</th></tr></thead>
+    <tbody>${ultimas.map(c => `
+      <tr>
+        <td>${esc(c.candidato)}</td>
+        <td>${esc(c.gabaritoNome)}</td>
+        <td><span class="badge badge-blue">${formatNota(c.nota)}</span></td>
+        <td class="text-muted">${fmtData(c.data)}</td>
+      </tr>
+    `).join('')}</tbody>
+  </table></div>`;
+}
+
+/* ===================================================================
+   GERADOR DE FOLHAS DE GABARITO
+=================================================================== */
+async function gerarFolha() {
+  const escola = val('g-escola');
+  const prova  = val('g-prova');
+  const qtd    = parseInt(val('g-qtd')) || 0;
+  const alts   = parseInt(val('g-alts')) || 5;
+
+  if (!escola) { toast('Informe o nome da escola.', 'warning'); return; }
+  if (!prova)  { toast('Informe o nome da prova.', 'warning'); return; }
+  if (qtd < 1 || qtd > 200) { toast('Informe uma quantidade válida (1–200).', 'warning'); return; }
+
+  const letras = LETTERS.slice(0, alts);
+  const disciplina = val('g-disciplina');
+  const turma   = val('g-turma');
+  const data    = val('g-data') ? new Date(val('g-data') + 'T12:00:00').toLocaleDateString('pt-BR') : '';
+  const codigo  = val('g-codigo');
+  const instrs  = val('g-instrucoes');
+
+  // Configurações de escola padrão
+  const cfgEscola = await dbGetConfig('escola', '');
+  const cfgCabecalho = await dbGetConfig('cabecalho', '');
+
+  // Determinar colunas
+  const cols = qtd <= 20 ? 2 : qtd <= 40 ? 2 : 3;
+  const perCol = Math.ceil(qtd / cols);
+
+  // Gerar linhas de questões
+  const questoesHTML = [];
+  for (let i = 1; i <= qtd; i++) {
+    const circs = letras.map(l => `<span class="q-circulo">${l}</span>`).join('&nbsp;');
+    questoesHTML.push(`
+      <div class="questao-linha">
+        <span class="q-numero">${String(i).padStart(2,'0')}.</span>
+        ${circs}
+      </div>
+    `);
+  }
+
+  // Distribuir em colunas
+  let colsHTML = '';
+  for (let c = 0; c < cols; c++) {
+    const start = c * perCol;
+    const end = Math.min(start + perCol, qtd);
+    colsHTML += `<div style="flex:1;min-width:0;border-right:${c < cols-1?'1px solid #eee':'none'};padding-right:${c < cols-1?'10px':'0'};padding-left:${c>0?'10px':'0'}">`;
+    for (let i = start; i < end; i++) colsHTML += questoesHTML[i];
+    colsHTML += '</div>';
+  }
+
+  const html = `
+    <div class="folha-cabecalho">
+      ${cfgCabecalho ? `<div style="font-size:9pt;color:#555;margin-bottom:3px">${esc(cfgCabecalho)}</div>` : ''}
+      <div class="folha-escola">${esc(escola)}</div>
+      <div class="folha-prova">${esc(prova)}</div>
+      <div class="folha-info">
+        ${disciplina ? `<strong>Disciplina:</strong> ${esc(disciplina)}` : ''}
+        ${turma ? `&nbsp;|&nbsp;<strong>Turma:</strong> ${esc(turma)}` : ''}
+        ${data ? `&nbsp;|&nbsp;<strong>Data:</strong> ${esc(data)}` : ''}
+        ${codigo ? `&nbsp;|&nbsp;<strong>Código:</strong> ${esc(codigo)}` : ''}
+      </div>
+    </div>
+
+    <div class="folha-candidato">
+      <h3>Identificação do Candidato</h3>
+      <div class="campo-linha"><label>Nome completo:</label><div class="linha-escrita"></div></div>
+      <div style="display:flex;gap:16px">
+        <div class="campo-linha" style="flex:1"><label>Data:</label><div class="linha-escrita"></div></div>
+        <div class="campo-linha" style="flex:2"><label>Assinatura:</label><div class="linha-escrita"></div></div>
+      </div>
+    </div>
+
+    ${instrs ? `<div style="font-size:8pt;padding:6px 8px;background:#fffde7;border:1px solid #ffe082;border-radius:4px;margin-bottom:8px"><strong>Instruções:</strong> ${esc(instrs)}</div>` : ''}
+
+    <div class="folha-questoes">
+      <h3>Folha de Respostas – ${qtd} Questão${qtd>1?'es':''} (Alternativas: ${letras.join(', ')})</h3>
+      <div style="display:flex;gap:0">${colsHTML}</div>
+    </div>
+
+    <div class="folha-rodape">
+      <span>${esc(prova)}${codigo ? ' – Cód: ' + esc(codigo) : ''}</span>
+      <span>Total: ${qtd} questões</span>
+      <span>Uso exclusivo da instituição</span>
+    </div>
+  `;
+
+  document.getElementById('folha-print-area').innerHTML = html;
+  document.getElementById('folha-preview').style.display = 'block';
+  document.getElementById('btns-impressao').style.display = 'flex';
+  document.getElementById('gerador-placeholder').style.display = 'none';
+  toast('Folha gerada! Clique em Imprimir para abrir o diálogo de impressão.', 'success');
+}
+
+function imprimirFolha() { window.print(); }
+function imprimirResultados() { window.print(); }
+
+function limparGerador() {
+  ['g-escola','g-prova','g-disciplina','g-turma','g-data','g-codigo','g-instrucoes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  val('g-qtd', '20');
+  document.getElementById('folha-preview').style.display = 'none';
+  document.getElementById('btns-impressao').style.display = 'none';
+  document.getElementById('gerador-placeholder').style.display = 'block';
+}
+
+/* ===================================================================
+   GERENCIAR PROVAS
+=================================================================== */
+let provaFileData = null;
+
+function onProvaFileSelect(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 50 * 1024 * 1024) { toast('Arquivo muito grande (máx. 50 MB).', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    provaFileData = { nome: file.name, tipo: file.type, tamanho: file.size, dados: e.target.result };
+    document.getElementById('p-arquivo-info').textContent = `📎 ${file.name} (${fmtBytes(file.size)})`;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function salvarProva() {
+  const nome = val('p-nome');
+  const disciplina = val('p-disciplina');
+  const turma = val('p-turma');
+  const data = val('p-data');
+  if (!nome) { toast('Informe o nome da prova.', 'warning'); return; }
+  if (!disciplina) { toast('Informe a disciplina.', 'warning'); return; }
+  if (!turma) { toast('Informe a turma.', 'warning'); return; }
+  const obj = {
+    nome, disciplina, turma, data,
+    arquivo: provaFileData || null,
+    dataCadastro: new Date().toISOString()
+  };
+  try {
+    await dbAdd('provas', obj);
+    toast('Prova salva com sucesso!', 'success');
+    limparFormProva();
+    renderProvas();
+  } catch(e) { toast('Erro ao salvar: ' + e.message, 'error'); }
+}
+
+function limparFormProva() {
+  ['p-nome','p-disciplina','p-turma','p-data'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  provaFileData = null;
+  document.getElementById('p-arquivo-info').textContent = '';
+  document.getElementById('p-arquivo').value = '';
+}
+
+async function renderProvas() {
+  const provas = await dbGetAll('provas');
+  const search = val('provas-search').toLowerCase();
+  const turmaF = val('provas-turma-filter').toLowerCase();
+  const filtradas = provas.filter(p =>
+    (p.nome.toLowerCase().includes(search) || p.disciplina.toLowerCase().includes(search)) &&
+    (turmaF ? p.turma.toLowerCase().includes(turmaF) : true)
+  );
+  const el = document.getElementById('provas-lista');
+  if (!filtradas.length) {
+    el.innerHTML = `<div class="empty-state"><p>Nenhuma prova encontrada.</p></div>`; return;
+  }
+  el.innerHTML = `<div class="table-container"><table>
+    <thead><tr><th>Nome</th><th>Disciplina</th><th>Turma</th><th>Data</th><th>Arquivo</th><th>Cadastro</th><th>Ações</th></tr></thead>
+    <tbody>${filtradas.map(p => `
+      <tr>
+        <td><strong>${esc(p.nome)}</strong></td>
+        <td>${esc(p.disciplina)}</td>
+        <td>${esc(p.turma)}</td>
+        <td>${p.data ? new Date(p.data+'T12:00:00').toLocaleDateString('pt-BR') : '—'}</td>
+        <td>${p.arquivo ? `<span class="badge badge-blue">📎 ${esc(p.arquivo.nome)}</span>` : '<span class="text-muted">—</span>'}</td>
+        <td class="text-muted">${fmtData(p.dataCadastro)}</td>
+        <td><div class="td-actions">
+          ${p.arquivo ? `<button class="btn btn-secondary btn-xs" onclick="visualizarArquivo(${p.id})">👁️</button>` : ''}
+          <button class="btn btn-danger btn-xs" onclick="excluirProva(${p.id})">🗑️</button>
+        </div></td>
+      </tr>
+    `).join('')}</tbody>
+  </table></div>`;
+}
+
+async function visualizarArquivo(id) {
+  const prova = await dbGet('provas', id);
+  if (!prova?.arquivo?.dados) { toast('Sem arquivo anexado.', 'warning'); return; }
+  const link = document.createElement('a');
+  link.href = prova.arquivo.dados;
+  link.download = prova.arquivo.nome;
+  link.click();
+}
+
+async function excluirProva(id) {
+  confirmar('Deseja excluir esta prova?', async () => {
+    await dbDelete('provas', id);
+    toast('Prova excluída.', 'success');
+    renderProvas();
+  });
+}
+
+/* ===================================================================
+   GABARITOS OFICIAIS – COMPONENTES MANUAIS
+=================================================================== */
+function addComponenteManual() {
+  componentesManual.push({ nome: '', questoesInicio: '', questoesFim: '' });
+  renderComponentesManual();
+}
+
+function renderComponentesManual() {
+  const list = document.getElementById('gab-componentes-list');
+  if (!componentesManual.length) {
+    list.innerHTML = '<p class="text-muted" style="margin-bottom:8px">Nenhum componente adicionado. Sem componentes, todas as questões serão agrupadas em "Geral".</p>';
+    return;
+  }
+  list.innerHTML = componentesManual.map((c, i) => `
+    <div class="gabarito-manual-row">
+      <input class="form-control" style="flex:2" placeholder="Nome do componente" value="${esc(c.nome)}" oninput="componentesManual[${i}].nome=this.value">
+      <input class="form-control" style="flex:1;width:70px" type="number" min="1" placeholder="De" value="${c.questoesInicio}" oninput="componentesManual[${i}].questoesInicio=this.value">
+      <span style="color:var(--gray-500)">até</span>
+      <input class="form-control" style="flex:1;width:70px" type="number" min="1" placeholder="Até" value="${c.questoesFim}" oninput="componentesManual[${i}].questoesFim=this.value">
+      <button class="btn btn-danger btn-xs" onclick="componentesManual.splice(${i},1);renderComponentesManual()">✕</button>
+    </div>
+  `).join('');
+}
+
+function renderGabaritoManualRows() {
+  const total = parseInt(val('gab-total')) || 10;
+  const altsN = parseInt(val('gab-alts')) || 5;
+  const letras = LETTERS.slice(0, altsN);
+  const grid = document.getElementById('gabarito-manual-grid');
+  const existing = {};
+  grid.querySelectorAll('select[data-q]').forEach(s => { existing[s.dataset.q] = s.value; });
+  grid.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const sel = document.createElement('div');
+    sel.className = 'gabarito-manual-row';
+    const selVal = existing[i] || '';
+    sel.innerHTML = `
+      <span class="q-n">${i}.</span>
+      <select class="form-control" data-q="${i}" style="flex:1">
+        <option value="">Resposta</option>
+        ${letras.map(l => `<option value="${l}" ${selVal===l?'selected':''}>${l}</option>`).join('')}
+      </select>
+      <input class="form-control" data-qval="${i}" type="number" step="0.1" min="0" style="width:60px" placeholder="Pts" value="${1}">
+    `;
+    grid.appendChild(sel);
+  }
+}
+
+async function populateGabProvaSelect() {
+  const provas = await dbGetAll('provas');
+  const sel = document.getElementById('gab-prova');
+  sel.innerHTML = '<option value="">— Sem associação —</option>' +
+    provas.map(p => `<option value="${p.id}">${esc(p.nome)} (${esc(p.turma)})</option>`).join('');
+}
+
+async function salvarGabaritoManual() {
+  const nome = val('gab-nome');
+  const totalQuestoes = parseInt(val('gab-total')) || 0;
+  const alternativas = parseInt(val('gab-alts')) || 5;
+  const provaId = val('gab-prova');
+  if (!nome) { toast('Informe o nome do gabarito.', 'warning'); return; }
+  if (totalQuestoes < 1) { toast('Informe o total de questões.', 'warning'); return; }
+
+  // Coletar respostas
+  const grid = document.getElementById('gabarito-manual-grid');
+  const selects = grid.querySelectorAll('select[data-q]');
+  const valInputs = grid.querySelectorAll('input[data-qval]');
+  const respostas = {};
+  const valores = {};
+  let incompleto = false;
+  selects.forEach(s => {
+    if (!s.value) incompleto = true;
+    respostas[s.dataset.q] = s.value;
+  });
+  valInputs.forEach(v => { valores[v.dataset.qval] = parseFloat(v.value) || 1; });
+  if (incompleto) { toast('Preencha a resposta de todas as questões.', 'warning'); return; }
+
+  // Montar componentes
+  let componentes;
+  if (componentesManual.length === 0) {
+    // Componente único "Geral"
+    const questoes = [];
+    for (let i = 1; i <= totalQuestoes; i++)
+      questoes.push({ numero: i, resposta: respostas[i], valor: valores[i] || 1 });
+    componentes = [{ nome: 'Geral', questoes }];
+  } else {
+    componentes = componentesManual.map(c => {
+      const ini = parseInt(c.questoesInicio) || 1;
+      const fim = parseInt(c.questoesFim) || totalQuestoes;
+      const questoes = [];
+      for (let i = ini; i <= fim; i++)
+        questoes.push({ numero: i, resposta: respostas[i] || '', valor: valores[i] || 1 });
+      return { nome: c.nome || 'Componente', questoes };
+    });
+  }
+
+  const obj = { nome, totalQuestoes, alternativas, provaId: provaId ? parseInt(provaId) : null, componentes, dataCadastro: new Date().toISOString() };
+  try {
+    await dbAdd('gabaritos', obj);
+    toast('Gabarito salvo com sucesso!', 'success');
+    limparGabaritoManual();
+    switchTab('gabaritos', 'lista');
+    renderGabaritosLista();
+  } catch(e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function limparGabaritoManual() {
+  ['gab-nome','gab-total','gab-prova'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  componentesManual = [];
+  renderComponentesManual();
+  renderGabaritoManualRows();
+}
+
+/* ===================================================================
+   IMPORTAR GABARITO (JSON / CSV)
+=================================================================== */
+function importarGabaritoArquivo(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      let dados;
+      if (file.name.endsWith('.json')) {
+        dados = JSON.parse(e.target.result);
+      } else if (file.name.endsWith('.csv')) {
+        dados = parseCsvGabarito(e.target.result);
+      } else {
+        toast('Formato não suportado.', 'error'); return;
+      }
+      validarGabaritoJSON(dados);
+      mostrarPreviewImportacao(dados);
+    } catch(err) { toast('Erro ao ler arquivo: ' + err.message, 'error'); }
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function parseCsvGabarito(csv) {
+  const lines = csv.trim().split('\n').map(l => l.trim()).filter(l => l);
+  const questoes = [];
+  const componentes = {};
+  for (const line of lines.slice(1)) {
+    const [num, resp, val, comp] = line.split(',').map(s => s.trim().replace(/^"|"$/g,''));
+    const nomeComp = comp || 'Geral';
+    if (!componentes[nomeComp]) componentes[nomeComp] = [];
+    componentes[nomeComp].push({ numero: parseInt(num), resposta: resp.toUpperCase(), valor: parseFloat(val) || 1 });
+  }
+  return {
+    prova: 'Importado de CSV',
+    totalQuestoes: Object.values(componentes).reduce((a,c) => a + c.length, 0),
+    alternativas: 5,
+    componentes: Object.entries(componentes).map(([nome,qs]) => ({ nome, questoes: qs }))
+  };
+}
+
+function validarGabaritoJSON(d) {
+  if (!d.prova) throw new Error('Campo "prova" ausente.');
+  if (!d.totalQuestoes) throw new Error('Campo "totalQuestoes" ausente.');
+  if (!Array.isArray(d.componentes) || !d.componentes.length) throw new Error('Campo "componentes" ausente ou vazio.');
+  const letras = LETTERS.slice(0, d.alternativas || 5);
+  let total = 0;
+  for (const comp of d.componentes) {
+    if (!comp.nome) throw new Error('Componente sem nome.');
+    for (const q of comp.questoes) {
+      if (!q.numero) throw new Error(`Questão sem número no componente "${comp.nome}".`);
+      if (!q.resposta || !letras.includes(q.resposta.toUpperCase()))
+        throw new Error(`Resposta inválida na questão ${q.numero}: "${q.resposta}". Esperado: ${letras.join(', ')}.`);
+    }
+    total += comp.questoes.length;
+  }
+  if (total !== parseInt(d.totalQuestoes))
+    throw new Error(`Total de questões informado (${d.totalQuestoes}) não confere com o cadastrado (${total}).`);
+}
+
+function mostrarPreviewImportacao(dados) {
+  const div = document.getElementById('gab-import-preview');
+  const totalPontos = dados.componentes.reduce((a, c) => a + c.questoes.reduce((b, q) => b + (q.valor||1), 0), 0);
+  div.innerHTML = `
+    <div class="card" style="border:2px solid var(--primary)">
+      <div class="card-title" style="color:var(--primary)">👁️ Pré-visualização do Gabarito</div>
+      <div class="grid-2" style="margin-bottom:12px">
+        <div><span class="text-muted">Prova:</span> <strong>${esc(dados.prova)}</strong></div>
+        <div><span class="text-muted">Total de Questões:</span> <strong>${dados.totalQuestoes}</strong></div>
+        <div><span class="text-muted">Alternativas:</span> <strong>${dados.alternativas || 5}</strong></div>
+        <div><span class="text-muted">Total de Pontos:</span> <strong>${totalPontos}</strong></div>
+      </div>
+      ${dados.componentes.map(c => `
+        <details style="margin-bottom:8px">
+          <summary>${esc(c.nome)} (${c.questoes.length} questões)</summary>
+          <div class="table-container" style="margin-top:8px"><table>
+            <thead><tr><th>Nº</th><th>Resposta</th><th>Valor</th></tr></thead>
+            <tbody>${c.questoes.map(q => `<tr><td>${q.numero}</td><td><strong>${q.resposta}</strong></td><td>${q.valor||1}</td></tr>`).join('')}</tbody>
+          </table></div>
+        </details>
+      `).join('')}
+      <div class="btn-group" style="margin-top:16px">
+        <button class="btn btn-primary" onclick="confirmarImportacaoGabarito(${encodeURIComponent(JSON.stringify(dados))})">✅ Confirmar e Salvar</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('gab-import-preview').innerHTML=''">Cancelar</button>
+      </div>
+    </div>
+  `;
+}
+
+function confirmarImportacaoGabarito(dadosStr) {
+  try {
+    const dados = JSON.parse(decodeURIComponent(dadosStr));
+    salvarGabaritoImportado(dados);
+  } catch(e) { toast('Erro ao processar gabarito.', 'error'); }
+}
+
+async function salvarGabaritoImportado(dados) {
+  const obj = {
+    nome: dados.prova,
+    totalQuestoes: parseInt(dados.totalQuestoes),
+    alternativas: dados.alternativas || 5,
+    provaId: null,
+    componentes: dados.componentes,
+    dataCadastro: new Date().toISOString()
+  };
+  try {
+    await dbAdd('gabaritos', obj);
+    toast('Gabarito importado com sucesso!', 'success');
+    document.getElementById('gab-import-preview').innerHTML = '';
+    document.getElementById('gab-arquivo').value = '';
+    switchTab('gabaritos', 'lista');
+    renderGabaritosLista();
+  } catch(e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function renderGabaritosLista() {
+  const gabaritos = await dbGetAll('gabaritos');
+  const el = document.getElementById('gabaritos-lista');
+  if (!gabaritos.length) {
+    el.innerHTML = `<div class="empty-state"><p>Nenhum gabarito cadastrado.</p></div>`; return;
+  }
+  el.innerHTML = `<div class="table-container"><table>
+    <thead><tr><th>Nome</th><th>Questões</th><th>Alternativas</th><th>Componentes</th><th>Cadastro</th><th>Ações</th></tr></thead>
+    <tbody>${gabaritos.map(g => `
+      <tr>
+        <td><strong>${esc(g.nome)}</strong></td>
+        <td>${g.totalQuestoes}</td>
+        <td>${LETTERS.slice(0, g.alternativas).join(', ')}</td>
+        <td>${g.componentes.map(c => `<span class="badge badge-blue" style="margin:1px">${esc(c.nome)}</span>`).join(' ')}</td>
+        <td class="text-muted">${fmtData(g.dataCadastro)}</td>
+        <td><div class="td-actions">
+          <button class="btn btn-secondary btn-xs" onclick="verGabarito(${g.id})">👁️ Ver</button>
+          <button class="btn btn-danger btn-xs" onclick="excluirGabarito(${g.id})">🗑️</button>
+        </div></td>
+      </tr>
+    `).join('')}</tbody>
+  </table></div>`;
+}
+
+async function verGabarito(id) {
+  const g = await dbGet('gabaritos', id);
+  document.getElementById('modal-gab-title').textContent = g.nome;
+  const totalPontos = g.componentes.reduce((a,c) => a + c.questoes.reduce((b,q) => b+(q.valor||1),0),0);
+  document.getElementById('modal-gabarito-body').innerHTML = `
+    <div class="grid-2" style="margin-bottom:12px">
+      <div><span class="text-muted">Total Questões:</span> <strong>${g.totalQuestoes}</strong></div>
+      <div><span class="text-muted">Pontuação Total:</span> <strong>${totalPontos}</strong></div>
+      <div><span class="text-muted">Alternativas:</span> <strong>${LETTERS.slice(0,g.alternativas).join(', ')}</strong></div>
+      <div><span class="text-muted">Cadastro:</span> <strong>${fmtData(g.dataCadastro)}</strong></div>
+    </div>
+    ${g.componentes.map(c => `
+      <details open style="margin-bottom:10px">
+        <summary>${esc(c.nome)} – ${c.questoes.length} questões</summary>
+        <div class="table-container" style="margin-top:8px"><table>
+          <thead><tr><th>Nº</th><th>Resposta Correta</th><th>Valor</th></tr></thead>
+          <tbody>${c.questoes.map(q => `<tr><td>${q.numero}</td><td><strong style="color:var(--success)">${q.resposta}</strong></td><td>${q.valor||1}</td></tr>`).join('')}</tbody>
+        </table></div>
+      </details>
+    `).join('')}
+  `;
+  openModal('modal-gabarito');
+}
+
+async function excluirGabarito(id) {
+  confirmar('Deseja excluir este gabarito?', async () => {
+    await dbDelete('gabaritos', id);
+    toast('Gabarito excluído.', 'success');
+    renderGabaritosLista();
+  });
+}
+
+/* ===================================================================
+   CORREÇÃO MANUAL
+=================================================================== */
+async function populateCorrecaoSelects() {
+  const gabaritos = await dbGetAll('gabaritos');
+  const sel = document.getElementById('corr-gabarito');
+  sel.innerHTML = '<option value="">— Selecione o gabarito —</option>' +
+    gabaritos.map(g => `<option value="${g.id}">${esc(g.nome)} (${g.totalQuestoes} questões)</option>`).join('');
+}
+
+async function onCorrecaoGabaritoChange() {
+  const id = parseInt(val('corr-gabarito'));
+  if (!id) { currentCorrecaoGabarito = null; return; }
+  currentCorrecaoGabarito = await dbGet('gabaritos', id);
+  document.getElementById('corr-gab-nome').textContent = currentCorrecaoGabarito.nome;
+  document.getElementById('corr-gab-info').textContent =
+    `${currentCorrecaoGabarito.totalQuestoes} questões | ${currentCorrecaoGabarito.componentes.map(c=>c.nome).join(', ')}`;
+  document.getElementById('corr-gab-resumo').style.display = 'block';
+  if (currentCorrecaoGabarito.provaId) {
+    const prova = await dbGet('provas', currentCorrecaoGabarito.provaId);
+    if (prova) document.getElementById('corr-prova-info').value = prova.nome;
+  }
+}
+
+function iniciarCorrecaoManual() {
+  if (!currentCorrecaoGabarito) { toast('Selecione um gabarito oficial.', 'warning'); return; }
+  const candidato = val('corr-candidato');
+  if (!candidato) { toast('Informe o nome do candidato.', 'warning'); return; }
+
+  const altsN = currentCorrecaoGabarito.alternativas || 5;
+  const letras = LETTERS.slice(0, altsN);
+  currentCorrecaoRespostas = {};
+
+  // Montar todas as questões do gabarito
+  const todasQuestoes = [];
+  for (const comp of currentCorrecaoGabarito.componentes)
+    for (const q of comp.questoes)
+      todasQuestoes.push({ ...q, componente: comp.nome });
+  todasQuestoes.sort((a,b) => a.numero - b.numero);
+
+  const area = document.getElementById('correcao-manual-area');
+  area.innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">✍️ Correção Manual – ${esc(currentCorrecaoGabarito.nome)}</div>
+      <div class="grid-2">
+        <div><span class="text-muted">Candidato:</span> <strong>${esc(candidato)}</strong></div>
+        <div><span class="text-muted">Turma:</span> <strong>${esc(val('corr-turma') || '—')}</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Marque a alternativa escolhida pelo candidato em cada questão:</div>
+      <div id="correcao-questoes-list"></div>
+      <div class="btn-group" style="margin-top:20px">
+        <button class="btn btn-success" onclick="finalizarCorrecao()">✅ Finalizar e Calcular Nota</button>
+        <button class="btn btn-secondary" onclick="switchTab('correcao','setup')">← Voltar</button>
+      </div>
+    </div>
+  `;
+
+  const list = document.getElementById('correcao-questoes-list');
+  list.innerHTML = '';
+
+  let lastComp = '';
+  for (const q of todasQuestoes) {
+    if (q.componente !== lastComp) {
+      lastComp = q.componente;
+      const h = document.createElement('div');
+      h.style.cssText = 'font-weight:700;font-size:.85rem;color:var(--primary);margin:12px 0 6px;padding:4px 8px;background:var(--primary-light);border-radius:4px';
+      h.textContent = q.componente;
+      list.appendChild(h);
+    }
+    const div = document.createElement('div');
+    div.className = 'correcao-questao';
+    div.id = `cq-${q.numero}`;
+    div.innerHTML = `
+      <div class="q-header">
+        <div class="q-num">${q.numero}</div>
+        <div style="font-size:.8rem;color:var(--gray-500)">
+          Gabarito: <strong style="color:var(--success)">${q.resposta}</strong>
+          &nbsp;|&nbsp; Valor: ${q.valor||1} ponto(s)
+        </div>
+        <div style="margin-left:auto">
+          <label style="font-size:.78rem;cursor:pointer">
+            <input type="checkbox" id="anular-${q.numero}" onchange="toggleAnularQuestao(${q.numero})"> Anular
+          </label>
+        </div>
+      </div>
+      <div class="q-alts">
+        ${letras.map(l => `
+          <button class="alt-btn" id="alt-${q.numero}-${l}" onclick="selecionarAlternativa(${q.numero},'${l}','${q.resposta}')">
+            ${l}
+          </button>
+        `).join('')}
+        <button class="alt-btn" style="border-style:dashed;font-size:.7rem" onclick="selecionarAlternativa(${q.numero},'','${q.resposta}')">
+          EM BRANCO
+        </button>
+      </div>
+    `;
+    list.appendChild(div);
+    currentCorrecaoRespostas[q.numero] = { resposta: '', gabarito: q.resposta, valor: q.valor||1, componente: q.componente, anulada: false };
+  }
+
+  switchTab('correcao', 'manual');
+}
+
+function selecionarAlternativa(numQ, letra, gabarito) {
+  if (document.getElementById(`anular-${numQ}`)?.checked) return;
+  const data = currentCorrecaoRespostas[numQ];
+  if (!data || data.anulada) return;
+  data.resposta = letra;
+  // Atualizar visual dos botões
+  const letras = LETTERS.slice(0, currentCorrecaoGabarito.alternativas || 5);
+  [...letras, ''].forEach(l => {
+    const btn = document.getElementById(`alt-${numQ}-${l}`);
+    if (btn) btn.className = 'alt-btn';
+  });
+  // Estilo da selecionada
+  const qDiv = document.getElementById(`cq-${numQ}`);
+  if (!letra) {
+    // Em branco
+    qDiv.className = 'correcao-questao branco';
+    document.querySelectorAll(`#cq-${numQ} .alt-btn`).forEach(b => { if(b.textContent.trim()==='EM BRANCO') b.classList.add('selected'); });
+    return;
+  }
+  const btn = document.getElementById(`alt-${numQ}-${letra}`);
+  if (letra === gabarito) {
+    if (btn) btn.className = 'alt-btn correct';
+    qDiv.className = 'correcao-questao acerto';
+  } else {
+    if (btn) btn.className = 'alt-btn wrong';
+    // Mostrar gabarito
+    const gb = document.getElementById(`alt-${numQ}-${gabarito}`);
+    if (gb) gb.className = 'alt-btn correct';
+    qDiv.className = 'correcao-questao erro';
+  }
+}
+
+function toggleAnularQuestao(numQ) {
+  const ck = document.getElementById(`anular-${numQ}`);
+  const data = currentCorrecaoRespostas[numQ];
+  if (!data) return;
+  data.anulada = ck.checked;
+  const qDiv = document.getElementById(`cq-${numQ}`);
+  if (ck.checked) {
+    qDiv.className = 'correcao-questao anulada';
+    data.resposta = '';
+    // Desabilitar botões
+    qDiv.querySelectorAll('.alt-btn').forEach(b => { b.className='alt-btn'; b.disabled=true; b.style.opacity='.4'; });
+  } else {
+    qDiv.className = 'correcao-questao';
+    qDiv.querySelectorAll('.alt-btn').forEach(b => { b.disabled=false; b.style.opacity='1'; });
+  }
+}
+
+async function finalizarCorrecao() {
+  const candidato = val('corr-candidato');
+  const turma = val('corr-turma');
+  const gab = currentCorrecaoGabarito;
+  if (!gab) { toast('Nenhum gabarito selecionado.', 'error'); return; }
+
+  // Verificar respostas não respondidas
+  const naoRespondidas = Object.entries(currentCorrecaoRespostas).filter(([,d]) => !d.anulada && d.resposta === '');
+  if (naoRespondidas.length > 0) {
+    if (!confirm(`${naoRespondidas.length} questão(ões) sem marcação. Serão contadas como "em branco". Continuar?`)) return;
+  }
+
+  const resultado = calcularNota(currentCorrecaoRespostas, gab);
+
+  const correcaoObj = {
+    candidato, turma,
+    gabaritoId: gab.id, gabaritoNome: gab.nome,
+    provaId: gab.provaId || null,
+    respostas: currentCorrecaoRespostas,
+    nota: resultado.notaFinal,
+    resultado,
+    data: new Date().toISOString()
+  };
+
+  try {
+    const id = await dbAdd('correcoes', correcaoObj);
+    toast('Correção salva com sucesso!', 'success');
+    switchTab('correcao', 'historico');
+    renderCorrecaoHistorico();
+    mostrarResultadoDetalhado({ ...correcaoObj, id });
+  } catch(e) { toast('Erro ao salvar: ' + e.message, 'error'); }
+}
+
+/* ===================================================================
+   CÁLCULO DE NOTAS
+=================================================================== */
+function calcularNota(respostas, gabarito) {
+  const escala = localStorage.getItem('cfg-escala') || 'pontos';
+  const minima = parseFloat(localStorage.getItem('cfg-minima')) || 5;
+
+  // Totais gerais
+  let acertos = 0, erros = 0, brancos = 0, anuladas = 0;
+  let pontuacaoObtida = 0, pontuacaoMaxima = 0;
+
+  // Por componente
+  const porComp = {};
+  for (const comp of gabarito.componentes) {
+    porComp[comp.nome] = { questoes: comp.questoes.length, acertos:0, erros:0, brancos:0, anuladas:0, pontuacaoObtida:0, pontuacaoMaxima:0 };
+  }
+
+  for (const [num, d] of Object.entries(respostas)) {
+    const comp = porComp[d.componente];
+    if (d.anulada) {
+      anuladas++;
+      if (comp) comp.anuladas++;
+      // A pontuação máxima NÃO desconta questão anulada (atribui a todos)
+      pontuacaoMaxima += d.valor;
+      pontuacaoObtida += d.valor; // Questão anulada = todos ganham o ponto
+      if (comp) { comp.pontuacaoMaxima += d.valor; comp.pontuacaoObtida += d.valor; }
+    } else if (!d.resposta) {
+      brancos++;
+      pontuacaoMaxima += d.valor;
+      if (comp) { comp.brancos++; comp.pontuacaoMaxima += d.valor; }
+    } else if (d.resposta === d.gabarito) {
+      acertos++;
+      pontuacaoObtida += d.valor;
+      pontuacaoMaxima += d.valor;
+      if (comp) { comp.acertos++; comp.pontuacaoObtida += d.valor; comp.pontuacaoMaxima += d.valor; }
+    } else {
+      erros++;
+      pontuacaoMaxima += d.valor;
+      if (comp) { comp.erros++; comp.pontuacaoMaxima += d.valor; }
+    }
+  }
+
+  // Nota final
+  let notaFinal;
+  if (escala === '0-10') {
+    notaFinal = pontuacaoMaxima > 0 ? (pontuacaoObtida / pontuacaoMaxima) * 10 : 0;
+  } else if (escala === '0-100') {
+    notaFinal = pontuacaoMaxima > 0 ? (pontuacaoObtida / pontuacaoMaxima) * 100 : 0;
+  } else {
+    notaFinal = pontuacaoObtida;
+  }
+  notaFinal = Math.round(notaFinal * 100) / 100;
+
+  const percentual = pontuacaoMaxima > 0 ? Math.round((pontuacaoObtida / pontuacaoMaxima) * 1000) / 10 : 0;
+
+  // Notas por componente
+  const notasPorComp = {};
+  for (const [nome, c] of Object.entries(porComp)) {
+    let n;
+    if (escala === '0-10') n = c.pontuacaoMaxima > 0 ? (c.pontuacaoObtida/c.pontuacaoMaxima)*10 : 0;
+    else if (escala === '0-100') n = c.pontuacaoMaxima > 0 ? (c.pontuacaoObtida/c.pontuacaoMaxima)*100 : 0;
+    else n = c.pontuacaoObtida;
+    notasPorComp[nome] = {
+      ...c,
+      nota: Math.round(n*100)/100,
+      percentual: c.pontuacaoMaxima > 0 ? Math.round((c.pontuacaoObtida/c.pontuacaoMaxima)*1000)/10 : 0
+    };
+  }
+
+  return {
+    totalQuestoes: Object.keys(respostas).length,
+    acertos, erros, brancos, anuladas,
+    pontuacaoObtida, pontuacaoMaxima,
+    notaFinal, percentual,
+    escala, minima,
+    aprovado: notaFinal >= minima,
+    notasPorComp
+  };
+}
+
+/* ===================================================================
+   RESULTADO DETALHADO
+=================================================================== */
+function mostrarResultadoDetalhado(corr) {
+  const r = corr.resultado;
+  const escalaLabel = { 'pontos':'Pontos', '0-10':'0–10', '0-100':'0–100' }[r.escala] || 'Pontos';
+
+  const aprovadoBadge = r.aprovado
+    ? '<span class="badge badge-green">✅ Aprovado</span>'
+    : '<span class="badge badge-red">❌ Reprovado</span>';
+
+  // Tabela por componente
+  let compHTML = `<div class="table-container" style="margin:12px 0"><table>
+    <thead><tr><th>Componente</th><th>Questões</th><th>Acertos</th><th>Erros</th><th>Brancos</th><th>Anuladas</th><th>Pontos</th><th>Nota</th><th>%</th></tr></thead>
+    <tbody>`;
+  for (const [nome, c] of Object.entries(r.notasPorComp)) {
+    compHTML += `<tr>
+      <td><strong>${esc(nome)}</strong></td>
+      <td>${c.questoes}</td>
+      <td style="color:var(--success);font-weight:600">${c.acertos}</td>
+      <td style="color:var(--danger);font-weight:600">${c.erros}</td>
+      <td style="color:var(--gray-500)">${c.brancos}</td>
+      <td style="color:var(--warning)">${c.anuladas}</td>
+      <td>${c.pontuacaoObtida}/${c.pontuacaoMaxima}</td>
+      <td><strong>${formatNota(c.nota)}</strong></td>
+      <td>${c.percentual}%</td>
+    </tr>`;
+  }
+  compHTML += '</tbody></table></div>';
+
+  // Questão a questão
+  const todas = Object.entries(corr.respostas).sort((a,b) => parseInt(a[0])-parseInt(b[0]));
+  const questoesHTML = todas.map(([num, d]) => {
+    let cls = 'branco', label = 'Branco';
+    if (d.anulada) { cls='anulada'; label='Anulada'; }
+    else if (!d.resposta) { cls='branco'; label='Branco'; }
+    else if (d.resposta === d.gabarito) { cls='acerto'; label=d.resposta; }
+    else { cls='erro'; label=d.resposta; }
+    return `<div class="res-q ${cls}" title="Q${num}: marcou ${d.resposta||'—'}, gabarito: ${d.gabarito}">${label}</div>`;
+  }).join('');
+
+  document.getElementById('modal-detalhes-body').innerHTML = `
+    <div class="nota-display">
+      <div class="nota-valor">${formatNota(r.notaFinal)}</div>
+      <div class="nota-label">Nota Final (escala: ${escalaLabel}) ${aprovadoBadge}</div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:16px">
+      <div class="card" style="text-align:center;padding:12px">
+        <div style="font-size:1.4rem;font-weight:700;color:var(--success)">${r.acertos}</div>
+        <div class="text-muted">Acertos</div>
+      </div>
+      <div class="card" style="text-align:center;padding:12px">
+        <div style="font-size:1.4rem;font-weight:700;color:var(--danger)">${r.erros}</div>
+        <div class="text-muted">Erros</div>
+      </div>
+      <div class="card" style="text-align:center;padding:12px">
+        <div style="font-size:1.4rem;font-weight:700;color:var(--gray-500)">${r.brancos}</div>
+        <div class="text-muted">Em Branco</div>
+      </div>
+      <div class="card" style="text-align:center;padding:12px">
+        <div style="font-size:1.4rem;font-weight:700;color:var(--warning)">${r.anuladas}</div>
+        <div class="text-muted">Anuladas</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">Pontuação</div>
+      <div class="d-flex align-center gap-8" style="margin-bottom:6px">
+        <span class="text-muted">Pontos obtidos:</span>
+        <strong>${r.pontuacaoObtida} / ${r.pontuacaoMaxima}</strong>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${r.percentual}%"></div></div>
+      <div class="text-muted" style="font-size:.8rem">${r.percentual}% de aproveitamento</div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">Por Componente Curricular</div>
+      ${compHTML}
+    </div>
+
+    <div class="card">
+      <div class="card-title">Questão a Questão</div>
+      <div style="margin-bottom:8px;font-size:.78rem;display:flex;gap:12px;flex-wrap:wrap">
+        <span><span class="res-q acerto" style="display:inline-flex">A</span> Correto</span>
+        <span><span class="res-q erro" style="display:inline-flex">B</span> Incorreto</span>
+        <span><span class="res-q branco" style="display:inline-flex">—</span> Em Branco</span>
+        <span><span class="res-q anulada" style="display:inline-flex">A</span> Anulada</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap">${questoesHTML}</div>
+    </div>
+  `;
+  openModal('modal-detalhes');
+}
+
+async function renderCorrecaoHistorico() {
+  const correcoes = await dbGetAll('correcoes');
+  const el = document.getElementById('correcao-historico-lista');
+  if (!correcoes.length) {
+    el.innerHTML = `<div class="empty-state"><p>Nenhuma correção realizada ainda.</p></div>`; return;
+  }
+  const sorted = [...correcoes].reverse();
+  el.innerHTML = `<div class="table-container"><table>
+    <thead><tr><th>Candidato</th><th>Turma</th><th>Gabarito</th><th>Acertos</th><th>Nota</th><th>%</th><th>Data</th><th>Ações</th></tr></thead>
+    <tbody>${sorted.map(c => `
+      <tr>
+        <td><strong>${esc(c.candidato)}</strong></td>
+        <td>${esc(c.turma||'—')}</td>
+        <td>${esc(c.gabaritoNome)}</td>
+        <td>${c.resultado.acertos}/${c.resultado.totalQuestoes}</td>
+        <td><span class="badge badge-blue">${formatNota(c.nota)}</span></td>
+        <td>${c.resultado.percentual}%</td>
+        <td class="text-muted">${fmtData(c.data)}</td>
+        <td><div class="td-actions">
+          <button class="btn btn-secondary btn-xs" onclick="verCorrecao(${c.id})">👁️</button>
+          <button class="btn btn-danger btn-xs" onclick="excluirCorrecao(${c.id})">🗑️</button>
+        </div></td>
+      </tr>
+    `).join('')}</tbody>
+  </table></div>`;
+}
+
+async function verCorrecao(id) {
+  const c = await dbGet('correcoes', id);
+  if (c) mostrarResultadoDetalhado(c);
+}
+
+async function excluirCorrecao(id) {
+  confirmar('Deseja excluir esta correção?', async () => {
+    await dbDelete('correcoes', id);
+    toast('Correção excluída.', 'success');
+    renderCorrecaoHistorico();
+  });
+}
+
+function imprimirDetalhe() { window.print(); }
+
+/* ===================================================================
+   RESULTADOS E RELATÓRIOS
+=================================================================== */
+async function populateResultadosFilters() {
+  const correcoes = await dbGetAll('correcoes');
+  const provasSet = [...new Set(correcoes.map(c => c.gabaritoNome))];
+  const sel = document.getElementById('res-prova-filter');
+  sel.innerHTML = '<option value="">Todas as provas</option>' +
+    provasSet.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+}
+
+async function renderResultados() {
+  const correcoes = await dbGetAll('correcoes');
+  const search = val('res-search').toLowerCase();
+  const provaF = val('res-prova-filter');
+  const turmaF = val('res-turma-filter').toLowerCase();
+  const sort   = val('res-sort');
+
+  let filtradas = correcoes.filter(c =>
+    (!search || c.candidato.toLowerCase().includes(search)) &&
+    (!provaF || c.gabaritoNome === provaF) &&
+    (!turmaF || (c.turma||'').toLowerCase().includes(turmaF))
+  );
+
+  if (sort === 'nota-desc') filtradas.sort((a,b) => b.nota - a.nota);
+  else if (sort === 'nota-asc') filtradas.sort((a,b) => a.nota - b.nota);
+  else if (sort === 'data') filtradas.sort((a,b) => new Date(b.data) - new Date(a.data));
+  else filtradas.sort((a,b) => a.candidato.localeCompare(b.candidato));
+
+  const el = document.getElementById('resultados-tabela');
+  if (!filtradas.length) {
+    el.innerHTML = `<div class="empty-state"><p>Nenhum resultado encontrado.</p></div>`; return;
+  }
+
+  // Coletar componentes únicos
+  const allComps = new Set();
+  filtradas.forEach(c => Object.keys(c.resultado.notasPorComp).forEach(k => allComps.add(k)));
+  const comps = [...allComps];
+
+  el.innerHTML = `<div class="table-container"><table>
+    <thead>
+      <tr>
+        <th>Candidato</th><th>Turma</th><th>Prova</th>
+        ${comps.map(c => `<th>${esc(c)}</th>`).join('')}
+        <th>Acertos</th><th>Nota Final</th><th>%</th><th>Situação</th><th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>${filtradas.map(c => `
+      <tr>
+        <td><strong>${esc(c.candidato)}</strong></td>
+        <td>${esc(c.turma||'—')}</td>
+        <td>${esc(c.gabaritoNome)}</td>
+        ${comps.map(comp => {
+          const n = c.resultado.notasPorComp[comp];
+          return n ? `<td>${formatNota(n.nota)}</td>` : '<td class="text-muted">—</td>';
+        }).join('')}
+        <td>${c.resultado.acertos}/${c.resultado.totalQuestoes}</td>
+        <td><strong>${formatNota(c.nota)}</strong></td>
+        <td>${c.resultado.percentual}%</td>
+        <td>${c.resultado.aprovado
+          ? '<span class="badge badge-green">Aprovado</span>'
+          : '<span class="badge badge-red">Reprovado</span>'}</td>
+        <td><button class="btn btn-secondary btn-xs" onclick="verCorrecao(${c.id})">👁️ Detalhe</button></td>
+      </tr>
+    `).join('')}</tbody>
+  </table></div>
+  <p class="text-muted" style="margin-top:8px">${filtradas.length} resultado(s) encontrado(s).</p>`;
+}
+
+/* ===================================================================
+   EXPORTAÇÕES
+=================================================================== */
+async function exportarCSV() {
+  const correcoes = await dbGetAll('correcoes');
+  if (!correcoes.length) { toast('Nenhum resultado para exportar.', 'warning'); return; }
+
+  const allComps = new Set();
+  correcoes.forEach(c => Object.keys(c.resultado.notasPorComp).forEach(k => allComps.add(k)));
+  const comps = [...allComps];
+
+  const headers = ['Candidato','Turma','Prova','Acertos','Erros','Brancos','Anuladas','Nota Final','Aproveitamento %',...comps.map(c=>`Nota ${c}`),'Data'];
+  const rows = correcoes.map(c => [
+    c.candidato, c.turma||'', c.gabaritoNome,
+    c.resultado.acertos, c.resultado.erros, c.resultado.brancos, c.resultado.anuladas,
+    formatNota(c.nota), c.resultado.percentual,
+    ...comps.map(comp => {
+      const n = c.resultado.notasPorComp[comp];
+      return n ? formatNota(n.nota) : '';
+    }),
+    fmtData(c.data)
+  ]);
+
+  const csv = [headers, ...rows].map(row => row.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  downloadFile(csv, 'resultados_gabarito.csv', 'text/csv;charset=utf-8;');
+  toast('CSV exportado!', 'success');
+}
+
+async function exportarExcel() {
+  if (typeof XLSX === 'undefined') { toast('Biblioteca XLSX não carregada. Verifique sua conexão.', 'error'); return; }
+  const correcoes = await dbGetAll('correcoes');
+  if (!correcoes.length) { toast('Nenhum resultado para exportar.', 'warning'); return; }
+
+  const allComps = new Set();
+  correcoes.forEach(c => Object.keys(c.resultado.notasPorComp).forEach(k => allComps.add(k)));
+  const comps = [...allComps];
+
+  const headers = ['Candidato','Turma','Prova','Acertos','Erros','Brancos','Anuladas','Nota Final','Aproveitamento %',...comps.map(c=>`Nota ${c}`),'Situação','Data'];
+  const rows = correcoes.map(c => [
+    c.candidato, c.turma||'', c.gabaritoNome,
+    c.resultado.acertos, c.resultado.erros, c.resultado.brancos, c.resultado.anuladas,
+    parseFloat(formatNota(c.nota)), c.resultado.percentual,
+    ...comps.map(comp => {
+      const n = c.resultado.notasPorComp[comp];
+      return n ? parseFloat(formatNota(n.nota)) : '';
+    }),
+    c.resultado.aprovado ? 'Aprovado' : 'Reprovado',
+    fmtData(c.data)
+  ]);
+
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Resultados');
+  XLSX.writeFile(wb, 'resultados_gabarito.xlsx');
+  toast('Arquivo Excel exportado!', 'success');
+}
+
+function downloadFile(content, filename, mime) {
+  const blob = new Blob(['\uFEFF' + content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ===================================================================
+   CONFIGURAÇÕES
+=================================================================== */
+async function loadConfig() {
+  document.getElementById('cfg-escola').value = await dbGetConfig('escola', '');
+  document.getElementById('cfg-cidade').value  = await dbGetConfig('cidade', '');
+  document.getElementById('cfg-cabecalho').value = await dbGetConfig('cabecalho', '');
+  document.getElementById('cfg-escala').value  = localStorage.getItem('cfg-escala') || 'pontos';
+  document.getElementById('cfg-minima').value  = localStorage.getItem('cfg-minima') || '5';
+}
+
+async function salvarConfiguracoes() {
+  await dbSetConfig('escola',     document.getElementById('cfg-escola').value);
+  await dbSetConfig('cidade',     document.getElementById('cfg-cidade').value);
+  await dbSetConfig('cabecalho',  document.getElementById('cfg-cabecalho').value);
+  localStorage.setItem('cfg-escala', document.getElementById('cfg-escala').value);
+  localStorage.setItem('cfg-minima', document.getElementById('cfg-minima').value);
+  toast('Configurações salvas!', 'success');
+}
+
+async function exportarBackup() {
+  const provas     = await dbGetAll('provas');
+  const gabaritos  = await dbGetAll('gabaritos');
+  const correcoes  = await dbGetAll('correcoes');
+  const backup = { versao: APP_VERSION, data: new Date().toISOString(), provas, gabaritos, correcoes };
+  downloadFile(JSON.stringify(backup, null, 2), 'backup_gabarito_escolar.json', 'application/json');
+  toast('Backup exportado!', 'success');
+}
+
+async function importarBackup(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const text = await file.text();
+  try {
+    const backup = JSON.parse(text);
+    if (!backup.provas || !backup.gabaritos || !backup.correcoes) throw new Error('Formato de backup inválido.');
+    confirmar(`Importar ${backup.provas.length} prova(s), ${backup.gabaritos.length} gabarito(s) e ${backup.correcoes.length} correção(ões)?`, async () => {
+      for (const p of backup.provas) { delete p.id; await dbAdd('provas', p); }
+      for (const g of backup.gabaritos) { delete g.id; await dbAdd('gabaritos', g); }
+      for (const c of backup.correcoes) { delete c.id; await dbAdd('correcoes', c); }
+      toast('Backup importado com sucesso!', 'success');
+      input.value = '';
+    });
+  } catch(e) { toast('Erro ao importar backup: ' + e.message, 'error'); }
+}
+
+async function limparTodosDados() {
+  confirmar('⚠️ Isso excluirá TODOS os dados (provas, gabaritos, correções). Esta ação não pode ser desfeita!', async () => {
+    const stores = ['provas','gabaritos','correcoes','config'];
+    for (const s of stores) {
+      const all = await dbGetAll(s);
+      for (const item of all) await dbDelete(s, item.id || item.chave);
+    }
+    localStorage.clear();
+    toast('Todos os dados foram excluídos.', 'success');
+    updateDashboard();
+  });
+}
+
+/* ===================================================================
+   DRAG & DROP
+=================================================================== */
+function setupDropZone(zoneId, inputId, onFile) {
+  const zone = document.getElementById(zoneId);
+  if (!zone) return;
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('drag-over');
+    const files = e.dataTransfer.files;
+    if (files.length) {
+      const input = document.getElementById(inputId);
+      // Simular seleção
+      const dt = new DataTransfer();
+      dt.items.add(files[0]);
+      input.files = dt.files;
+      onFile(input);
+    }
+  });
+}
+
+/* ===================================================================
+   UTILITÁRIOS
+=================================================================== */
+function val(id, set) {
+  const el = document.getElementById(id);
+  if (!el) return '';
+  if (set !== undefined) { el.value = set; return; }
+  return el.value.trim();
+}
+
+function esc(str) {
+  if (str == null) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmtData(iso) {
+  if (!iso) return '—';
+  try { return new Date(iso).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }); }
+  catch { return iso; }
+}
+
+function fmtBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+
+function formatNota(n) {
+  if (n == null || isNaN(n)) return '—';
+  return Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+}
+
+/* ===================================================================
+   INICIALIZAÇÃO
+=================================================================== */
+async function init() {
+  // Data na topbar
+  document.getElementById('topbar-date').textContent = new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  // Inicializar banco
+  try {
+    await initDB();
+  } catch(e) {
+    toast('Erro ao inicializar banco de dados: ' + e.message, 'error');
+  }
+
+  // Setup drop zones
+  setupDropZone('prova-drop', 'p-arquivo', onProvaFileSelect);
+  setupDropZone('gab-drop', 'gab-arquivo', importarGabaritoArquivo);
+
+  // Inicializar componentes manuais
+  renderComponentesManual();
+
+  // Carregar escola padrão no gerador
+  const escola = await dbGetConfig('escola', '');
+  if (escola) document.getElementById('g-escola').value = escola;
+
+  // Dashboard inicial
+  await updateDashboard();
+
+  // Preencher data atual no gerador
+  document.getElementById('g-data').valueAsDate = new Date();
+}
+
+// Iniciar quando o DOM estiver pronto
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
