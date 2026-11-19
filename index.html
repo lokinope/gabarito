@@ -257,11 +257,19 @@ tbody tr:hover{background:var(--gray-50)}
 /* ===================================================================
    FOLHA DE GABARITO (IMPRESSÃO)
 =================================================================== */
-#folha-preview{display:none}
-#folha-print-area{
-  width:210mm;min-height:297mm;padding:12mm 15mm;
-  background:#fff;margin:0 auto;box-shadow:var(--shadow-lg);
-  font-family:'Times New Roman',serif;
+#folha-preview {
+    display: none;
+}
+
+#folha-print-area {
+    width: 210mm;
+    min-height: 297mm;
+    box-sizing: border-box;
+    padding: 12mm 15mm;
+    background: #fff;
+    margin: 0 auto;
+    box-shadow: var(--shadow-lg);
+    font-family: 'Times New Roman', serif;
 }
 .folha-cabecalho{text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
 .folha-escola{font-size:14pt;font-weight:bold;text-transform:uppercase;letter-spacing:.5px}
@@ -354,9 +362,21 @@ tbody tr:hover{background:var(--gray-50)}
 @media print {
 
     * {
+        box-sizing: border-box !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
-        box-sizing: border-box !important;
+    }
+
+    @page {
+        size: A4 portrait;
+        margin: 0;
+    }
+
+    html, body {
+        width: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
     }
 
     #sidebar,
@@ -367,23 +387,11 @@ tbody tr:hover{background:var(--gray-50)}
         display: none !important;
     }
 
-    html, body {
-        width: 210mm !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #fff !important;
-    }
-
-    #main {
-        margin: 0 !important;
-        padding: 0 !important;
-        width: 100% !important;
-    }
-
+    #main,
     .content {
+        width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
-        width: 100% !important;
     }
 
     .view:not(#view-gerador) {
@@ -397,30 +405,25 @@ tbody tr:hover{background:var(--gray-50)}
     #folha-preview {
         display: block !important;
         width: 100% !important;
-        margin: 0 auto !important;
+        margin: 0 !important;
     }
 
     #card-folha-preview {
         display: block !important;
         width: 100% !important;
-        margin: 0 auto !important;
+        margin: 0 !important;
         padding: 0 !important;
         border: none !important;
         box-shadow: none !important;
     }
 
     #folha-print-area {
-        width: 180mm !important;
-        min-height: 267mm !important;
-        margin: 0 auto !important;
-        padding: 10mm !important;
+        width: 210mm !important;
+        min-height: 297mm !important;
+        margin: 0 !important;
+        padding: 12mm 15mm !important;
         box-shadow: none !important;
-        background: #fff !important;
-    }
-
-    @page {
-        size: A4 portrait;
-        margin: 0;
+        border: none !important;
     }
 }
 /* ===================================================================
