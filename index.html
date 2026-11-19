@@ -351,20 +351,78 @@ tbody tr:hover{background:var(--gray-50)}
 /* ===================================================================
    IMPRESSÃO
 =================================================================== */
-@media print{
-  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-  #sidebar,#main>.topbar,.no-print,#menu-toggle,#sidebar-overlay{display:none!important}
-  #main{margin-left:0!important}
-  .content{padding:0!important}
-  body{background:#fff!important}
-  #folha-print-area{box-shadow:none!important;margin:0!important;width:100%!important;padding:12mm 15mm!important}
-  .view:not(#view-gerador){display:none!important}
-  #view-gerador .card:not(#card-folha-preview){display:none!important}
-  #folha-preview{display:block!important}
-  #card-folha-preview{box-shadow:none!important;border:none!important;padding:0!important}
-  @page{size:A4;margin:0}
-}
+@media print {
 
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        box-sizing: border-box !important;
+    }
+
+    #sidebar,
+    #main > .topbar,
+    .no-print,
+    #menu-toggle,
+    #sidebar-overlay {
+        display: none !important;
+    }
+
+    html, body {
+        width: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+    }
+
+    #main {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    .content {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    .view:not(#view-gerador) {
+        display: none !important;
+    }
+
+    #view-gerador .card:not(#card-folha-preview) {
+        display: none !important;
+    }
+
+    #folha-preview {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+    }
+
+    #card-folha-preview {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    #folha-print-area {
+        width: 180mm !important;
+        min-height: 267mm !important;
+        margin: 0 auto !important;
+        padding: 10mm !important;
+        box-shadow: none !important;
+        background: #fff !important;
+    }
+
+    @page {
+        size: A4 portrait;
+        margin: 0;
+    }
+}
 /* ===================================================================
    MISC
 =================================================================== */
