@@ -257,19 +257,13 @@ tbody tr:hover{background:var(--gray-50)}
 /* ===================================================================
    FOLHA DE GABARITO (IMPRESSÃO)
 =================================================================== */
-#folha-preview {
-    display: none;
-}
-
-#folha-print-area {
-    width: 210mm;
-    min-height: 297mm;
-    box-sizing: border-box;
-    padding: 12mm 15mm;
-    background: #fff;
-    margin: 0 auto;
-    box-shadow: var(--shadow-lg);
-    font-family: 'Times New Roman', serif;
+#folha-preview{background:var(--gray-100);padding:16px;border-radius:var(--radius);display:none;justify-content:center;align-items:flex-start;overflow-x:auto}
+#folha-print-area{
+  width:210mm;min-height:297mm;padding:12mm 15mm;
+  background:#fff;margin:0 auto;box-shadow:var(--shadow-lg);
+  font-family:'Times New Roman',serif;
+  text-align:left;
+  flex-shrink:0;
 }
 .folha-cabecalho{text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
 .folha-escola{font-size:14pt;font-weight:bold;text-transform:uppercase;letter-spacing:.5px}
@@ -340,6 +334,57 @@ tbody tr:hover{background:var(--gray-50)}
 .nota-display .nota-label{font-size:.8rem;color:var(--gray-500);margin-top:4px}
 
 /* ===================================================================
+   OMR – CORREÇÃO POR IMAGEM
+=================================================================== */
+#omr-canvas { display:block; max-width:100%; }
+
+/* Linha de revisão por questão */
+.omr-review-row {
+  padding:10px 12px;
+  border:1.5px solid var(--gray-200);
+  border-radius:6px;
+  background:#fff;
+  transition:border-color .15s, background .15s;
+}
+.omr-review-row.auto-detected { border-color:#86efac; background:#f0fdf4; }
+.omr-review-row.manual-corrected { border-color:#fde047; background:#fefce8; }
+.omr-review-row.blank { border-color:var(--gray-200); background:var(--gray-50); }
+.omr-review-row.dupla { border-color:#fca5a5; background:#fef2f2; }
+
+/* Botões de alternativa na revisão OMR */
+.omr-alt-btn {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:30px; height:30px; border-radius:50%;
+  border:2px solid var(--gray-300);
+  font-weight:700; font-size:.82rem;
+  cursor:pointer; transition:all .15s;
+  background:#fff; font-family:inherit;
+  flex-shrink:0;
+}
+.omr-alt-btn:hover { border-color:var(--primary); color:var(--primary); background:var(--primary-light); }
+.omr-alt-btn.selected { background:var(--success); border-color:var(--success); color:#fff; }
+.omr-alt-btn.dupla-mark { background:#fca5a5; border-color:#ef4444; color:#991b1b; }
+.omr-blank-btn {
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:0 6px; height:28px; border-radius:4px;
+  border:1.5px dashed var(--gray-300);
+  font-size:.68rem; font-weight:600; color:var(--gray-500);
+  cursor:pointer; transition:all .15s;
+  background:#fff; font-family:inherit; white-space:nowrap;
+}
+.omr-blank-btn:hover { border-color:var(--gray-500); color:var(--gray-700); background:var(--gray-100); }
+.omr-blank-btn.selected { background:var(--gray-500); border-color:var(--gray-500); color:#fff; border-style:solid; }
+
+/* Badge de confiança */
+.conf-badge {
+  display:inline-block; padding:1px 6px; border-radius:999px;
+  font-size:.7rem; font-weight:600;
+}
+.conf-high { background:#dcfce7; color:#166534; }
+.conf-mid { background:#fef9c3; color:#854d0e; }
+.conf-low { background:#fde8e8; color:#991b1b; }
+
+/* ===================================================================
    RESPONSIVO
 =================================================================== */
 @media(max-width:900px){
@@ -359,73 +404,69 @@ tbody tr:hover{background:var(--gray-50)}
 /* ===================================================================
    IMPRESSÃO
 =================================================================== */
-@media print {
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 
-    * {
-        box-sizing: border-box !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-    }
+  /* Ocultar toda a interface */
+  #sidebar,#main>.topbar,.no-print,#menu-toggle,#sidebar-overlay{display:none!important}
+  #main{margin-left:0!important;display:block!important}
+  .content{padding:0!important;margin:0!important}
+  body{background:#fff!important;display:block!important}
 
-    @page {
-        size: A4 portrait;
-        margin: 0;
-    }
+  /* Ocultar todas as views exceto o gerador */
+  .view:not(#view-gerador){display:none!important}
+  #view-gerador{display:block!important;padding:0!important;margin:0!important;width:100%!important}
+  #view-gerador > .grid-2{display:block!important;width:100%!important;margin:0!important;padding:0!important}
+  #view-gerador > .grid-2 > div:first-child{display:none!important}
+  #view-gerador > .grid-2 > div:last-child{display:block!important;width:100%!important}
+  #view-gerador .card:not(#card-folha-preview){display:none!important}
 
-    html, body {
-        width: 210mm !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #fff !important;
-    }
+  /* Card container da folha */
+  #card-folha-preview{
+    box-shadow:none!important;
+    border:none!important;
+    padding:0!important;
+    margin:0!important;
+    width:100%!important;
+    background:transparent!important;
+  }
+  #folha-preview{
+    display:flex!important;
+    justify-content:center!important;
+    align-items:flex-start!important;
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
+    background:#fff!important;
+    overflow:visible!important;
+  }
 
-    #sidebar,
-    #main > .topbar,
-    .no-print,
-    #menu-toggle,
-    #sidebar-overlay {
-        display: none !important;
-    }
+  /* A folha em si: ocupa a página inteira centralizada */
+  #folha-print-area{
+    width:210mm!important;
+    min-height:auto!important;
+    max-width:210mm!important;
+    padding:12mm 15mm!important;
+    margin:0 auto!important;
+    box-shadow:none!important;
+    border:none!important;
+    background:#fff!important;
+    page-break-inside:avoid;
+    display:block!important;
+  }
 
-    #main,
-    .content {
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
+  /* Evitar quebra dentro dos elementos */
+  .questao-linha{page-break-inside:avoid}
+  .folha-candidato{page-break-inside:avoid}
+  .folha-questoes{page-break-inside:avoid}
 
-    .view:not(#view-gerador) {
-        display: none !important;
-    }
-
-    #view-gerador .card:not(#card-folha-preview) {
-        display: none !important;
-    }
-
-    #folha-preview {
-        display: block !important;
-        width: 100% !important;
-        margin: 0 !important;
-    }
-
-    #card-folha-preview {
-        display: block !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
-    }
-
-    #folha-print-area {
-        width: 210mm !important;
-        min-height: 297mm !important;
-        margin: 0 !important;
-        padding: 12mm 15mm !important;
-        box-shadow: none !important;
-        border: none !important;
-    }
+  /* Margens da página A4 com centralização automática */
+  @page{
+    size:A4 portrait;
+    margin:0;
+  }
 }
+
 /* ===================================================================
    MISC
 =================================================================== */
@@ -806,6 +847,7 @@ hr{border:none;border-top:1px solid var(--gray-200);margin:12px 0}
         <button class="tab-btn active" onclick="switchTab('correcao','setup')">⚙️ Configurar</button>
         <button class="tab-btn" onclick="switchTab('correcao','manual')">✍️ Correção Manual</button>
         <button class="tab-btn" onclick="switchTab('correcao','historico')">📋 Histórico</button>
+        <button class="tab-btn" onclick="switchTab('correcao','imagem')">📸 Por Imagem</button>
       </div>
 
       <!-- Setup -->
@@ -852,6 +894,156 @@ hr{border:none;border-top:1px solid var(--gray-200);margin:12px 0}
           <div id="correcao-historico-lista"></div>
         </div>
       </div>
+
+      <!-- ===================== OMR – CORREÇÃO POR IMAGEM ===================== -->
+      <div class="tab-panel" id="tab-correcao-imagem">
+
+        <!-- CARD 1: Configuração e Upload -->
+        <div class="card" id="omr-config-card">
+          <div class="card-title">📸 Correção por Imagem (OMR)</div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Gabarito Oficial *</label>
+              <select id="omr-gabarito" class="form-control" onchange="onOMRGabaritoChange()">
+                <option value="">— Selecione o gabarito —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nome do Candidato *</label>
+              <input id="omr-candidato" class="form-control" placeholder="Nome completo do candidato">
+            </div>
+            <div class="form-group">
+              <label>Turma</label>
+              <input id="omr-turma" class="form-control" placeholder="Ex.: 9º Ano A">
+            </div>
+            <div class="form-group">
+              <label>Prova (referência)</label>
+              <input id="omr-prova-ref" class="form-control" readonly placeholder="Associada ao gabarito">
+            </div>
+          </div>
+          <div id="omr-gab-info" style="display:none;padding:10px;background:var(--primary-light);border-radius:6px;margin-bottom:12px;font-size:.85rem">
+            <strong id="omr-gab-info-nome"></strong><br>
+            <span class="text-muted" id="omr-gab-info-detalhe"></span>
+          </div>
+
+          <div class="separator"></div>
+          <p class="fw-bold" style="margin-bottom:10px">📷 Selecionar Imagem da Folha Preenchida</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-start">
+            <div class="drop-zone" id="omr-drop" onclick="document.getElementById('omr-file').click()" style="flex:1;min-width:200px;min-height:110px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <p><strong>Clique</strong> ou arraste a imagem aqui</p>
+              <p style="font-size:.72rem;margin-top:4px">JPG, PNG, WEBP – scan ou foto</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;justify-content:center;min-width:150px">
+              <button class="btn btn-secondary" onclick="toggleOMRCamera()" id="omr-camera-btn">
+                📷 Usar Câmera
+              </button>
+              <div id="omr-camera-area" style="display:none">
+                <video id="omr-video" autoplay playsinline muted style="width:200px;border-radius:6px;border:2px solid var(--primary);display:block"></video>
+                <div style="display:flex;gap:6px;margin-top:6px">
+                  <button class="btn btn-primary btn-sm" onclick="captureOMRCamera()">📸 Capturar</button>
+                  <button class="btn btn-secondary btn-sm" onclick="stopOMRCamera()">✕ Fechar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="omr-file" style="display:none" accept="image/*" onchange="loadOMRFile(this)">
+
+          <div style="background:var(--warning-light);border:1px solid #fcd34d;border-radius:6px;padding:12px;font-size:.82rem">
+            <strong>ℹ️ Como funciona:</strong><br>
+            1. Selecione o gabarito oficial e informe o candidato.<br>
+            2. Envie a foto ou scan da folha preenchida (JPG, PNG).<br>
+            3. Ajuste os <strong>♦ handles azuis</strong> para delimitar exatamente a área dos círculos de resposta.<br>
+            4. Clique em <strong>Detectar Marcações</strong> – o sistema analisará cada círculo.<br>
+            5. Revise e corrija eventuais erros de leitura antes de salvar.<br>
+            <em style="color:var(--gray-700)">💡 Melhores resultados com scan plano ou foto frontal bem iluminada.</em>
+          </div>
+        </div>
+
+        <!-- CARD 2: Canvas + Calibração -->
+        <div class="card" id="omr-canvas-card" style="display:none">
+          <div class="card-title">🎯 Calibrar Grade e Detectar Marcações</div>
+          <div class="btn-group" style="margin-bottom:12px">
+            <button class="btn btn-primary" onclick="detectarOMR()">🔍 Detectar Marcações</button>
+            <button class="btn btn-warning" onclick="resetOMRHandles()">↺ Resetar Grade</button>
+            <button class="btn btn-secondary" onclick="voltarOMRConfig()">← Trocar Imagem</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 210px;gap:16px;align-items:start">
+            <div>
+              <p style="font-size:.82rem;color:var(--gray-500);margin-bottom:8px">
+                Arraste os <strong style="color:var(--primary)">♦ handles azuis</strong> nos 4 cantos para delimitar a área dos círculos de resposta (excluindo o cabeçalho, rodapé e a coluna dos números das questões).
+              </p>
+              <div id="omr-canvas-wrapper" style="position:relative;border:2px solid var(--gray-300);border-radius:6px;background:#222;overflow:hidden">
+                <canvas id="omr-canvas" style="display:block;max-width:100%;cursor:crosshair"></canvas>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="form-group">
+                <label>Colunas da folha</label>
+                <select id="omr-cols-select" class="form-control" onchange="OMR.forceCols=parseInt(this.value)||0;document.getElementById('omr-info-c').textContent=omrNumCols();drawOMRFrame()">
+                  <option value="0" selected>Automático</option>
+                  <option value="1">1 coluna</option>
+                  <option value="2">2 colunas</option>
+                  <option value="3">3 colunas</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Sensibilidade (limiar de preenchimento)</label>
+                <input type="range" id="omr-threshold-range" min="3" max="45" value="12" class="w-full" oninput="OMR.threshold=this.value/100;document.getElementById('omr-threshold-val').textContent=this.value+'%';drawOMRFrame()">
+                <div class="form-hint">Limiar atual: <strong><span id="omr-threshold-val">12%</span></strong></div>
+              </div>
+              <div class="form-group">
+                <label>Offset da coluna nº</label>
+                <input type="range" id="omr-numoffset-range" min="0" max="40" value="14" class="w-full" oninput="OMR.numOffset=this.value/100;document.getElementById('omr-numoffset-val').textContent=this.value+'%';drawOMRFrame()">
+                <div class="form-hint">Offset: <strong><span id="omr-numoffset-val">14%</span></strong></div>
+              </div>
+              <div class="form-group">
+                <label>Largura das alternativas na coluna</label>
+                <input type="range" id="omr-altspan-range" min="20" max="100" value="45" class="w-full" oninput="OMR.altSpan=this.value/100;document.getElementById('omr-altspan-val').textContent=this.value+'%';drawOMRFrame()">
+                <div class="form-hint">Largura: <strong><span id="omr-altspan-val">45%</span></strong></div>
+              </div>
+              <div class="form-group">
+                <label>Raio de análise dos círculos</label>
+                <input type="range" id="omr-radius-range" min="15" max="70" value="40" class="w-full" oninput="OMR.circleRadius=this.value/100;document.getElementById('omr-radius-val').textContent=this.value+'%';drawOMRFrame()">
+                <div class="form-hint">Raio: <strong><span id="omr-radius-val">40%</span></strong></div>
+              </div>
+              <div style="padding:10px;background:var(--gray-50);border-radius:6px;font-size:.82rem;border:1px solid var(--gray-200)">
+                <div style="margin-bottom:4px"><span class="text-muted">Questões:</span> <strong id="omr-info-q">—</strong></div>
+                <div style="margin-bottom:4px"><span class="text-muted">Alternativas:</span> <strong id="omr-info-a">—</strong></div>
+                <div style="margin-bottom:4px"><span class="text-muted">Colunas:</span> <strong id="omr-info-c">—</strong></div>
+                <div><span class="text-muted">Candidato:</span> <strong id="omr-info-cand" style="font-size:.78rem">—</strong></div>
+              </div>
+              <div style="font-size:.75rem;color:var(--gray-500);background:var(--gray-100);padding:8px;border-radius:6px">
+                <strong>Legenda da grade:</strong><br>
+                <span style="color:#22c55e">●</span> Círculo detectado como marcado<br>
+                <span style="color:#ef4444">●</span> Marcação dupla (atenção!)<br>
+                <span style="color:rgba(255,255,255,0.4)">○</span> Círculo vazio<br>
+                <span style="color:#facc15">──</span> Divisor de colunas
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3: Revisão dos Resultados -->
+        <div class="card" id="omr-results-card" style="display:none">
+          <div class="card-title">✅ Revisar Respostas Detectadas</div>
+          <div id="omr-detection-summary" style="margin-bottom:16px"></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:.82rem;align-items:center">
+            <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:14px;height:14px;border-radius:3px;background:#dcfce7;border:1px solid #86efac;display:inline-block"></span> Detectado automaticamente</span>
+            <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:14px;height:14px;border-radius:3px;background:#fefce8;border:1px solid #fde047;display:inline-block"></span> Corrigido manualmente</span>
+            <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:14px;height:14px;border-radius:3px;background:#fef2f2;border:1px solid #fca5a5;display:inline-block"></span> Marcação dupla</span>
+            <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:14px;height:14px;border-radius:3px;background:var(--gray-100);border:1px solid var(--gray-300);display:inline-block"></span> Em branco</span>
+          </div>
+          <div id="omr-review-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:8px;max-height:520px;overflow-y:auto;padding:4px 2px"></div>
+          <div class="btn-group" style="margin-top:16px">
+            <button class="btn btn-success" onclick="finalizarCorrecaoIMG()">💾 Salvar Correção</button>
+            <button class="btn btn-warning" onclick="detectarOMR()">🔄 Retetar</button>
+            <button class="btn btn-secondary" onclick="voltarOMRCanvas()">← Ajustar Grade</button>
+          </div>
+        </div>
+
+      </div><!-- /tab-correcao-imagem -->
+
     </div>
 
     <!-- ===================== RESULTADOS ===================== -->
@@ -1110,7 +1302,7 @@ function navTo(page) {
   if (page === 'dashboard') updateDashboard();
   if (page === 'provas') renderProvas();
   if (page === 'gabaritos') { renderGabaritosLista(); populateGabProvaSelect(); renderGabaritoManualRows(); }
-  if (page === 'correcao') { populateCorrecaoSelects(); renderCorrecaoHistorico(); }
+  if (page === 'correcao') { populateCorrecaoSelects(); populateOMRGabaritoSelect(); renderCorrecaoHistorico(); }
   if (page === 'resultados') { populateResultadosFilters(); renderResultados(); }
   if (page === 'config') loadConfig();
 }
@@ -1293,7 +1485,7 @@ async function gerarFolha() {
   `;
 
   document.getElementById('folha-print-area').innerHTML = html;
-  document.getElementById('folha-preview').style.display = 'block';
+  document.getElementById('folha-preview').style.display = 'flex';
   document.getElementById('btns-impressao').style.display = 'flex';
   document.getElementById('gerador-placeholder').style.display = 'none';
   toast('Folha gerada! Clique em Imprimir para abrir o diálogo de impressão.', 'success');
@@ -2360,6 +2552,7 @@ async function init() {
   // Setup drop zones
   setupDropZone('prova-drop', 'p-arquivo', onProvaFileSelect);
   setupDropZone('gab-drop', 'gab-arquivo', importarGabaritoArquivo);
+  setupOMRDropZone(); // OMR – correção por imagem
 
   // Inicializar componentes manuais
   renderComponentesManual();
@@ -2373,6 +2566,684 @@ async function init() {
 
   // Preencher data atual no gerador
   document.getElementById('g-data').valueAsDate = new Date();
+}
+
+/* ===================================================================
+   MÓDULO OMR – CORREÇÃO POR IMAGEM
+=================================================================== */
+
+/** Estado global do módulo OMR */
+const OMR = {
+  gabarito: null,
+  image: null,
+  imageW: 0, imageH: 0,
+  displayScale: 1,
+
+  // 4 cantos independentes da grade como fração das dimensões da imagem (0–1)
+  tl: { x: 0.03, y: 0.33 },   // canto superior-esquerdo
+  tr: { x: 0.97, y: 0.33 },   // canto superior-direito
+  bl: { x: 0.03, y: 0.97 },   // canto inferior-esquerdo
+  br: { x: 0.97, y: 0.97 },   // canto inferior-direito
+
+  forceCols:    0,     // 0 = automático, 1/2/3 = forçado
+  numOffset:    0.14,  // fração da largura da coluna usada pelo número da questão
+  altSpan:      0.45,  // fração da largura da coluna ocupada pelas alternativas
+  threshold:    0.12,  // diferença mínima sobre o círculo mais claro da questão
+  circleRadius: 0.40,  // raio de análise = circleRadius × min(altW, rowH)
+
+  detected:    {},  // { numQ: { resposta, confidence, dupla, ratios[], scores[] } }
+  userAnswers: {},  // { numQ: resposta } – respostas confirmadas pelo usuário
+
+  dragging:    null,       // 'tl' | 'br' | 'tr' | 'bl' | null
+  canvas:      null,
+  ctx:         null,
+  cameraStream: null,
+};
+
+// ---- Utilitários de geometria ----------------------------------------
+
+function omrNumCols() {
+  if (OMR.forceCols > 0) return OMR.forceCols;
+  const q = OMR.gabarito?.totalQuestoes || 20;
+  return q <= 20 ? 2 : q <= 40 ? 2 : 3;
+}
+
+function omrPerCol() {
+  const q = OMR.gabarito?.totalQuestoes || 20;
+  return Math.ceil(q / omrNumCols());
+}
+
+/** Interpolação bilinear nos 4 cantos da grade (u, v em [0, 1]) */
+function omrBilinear(u, v) {
+  const x = (1 - u) * (1 - v) * OMR.tl.x + u * (1 - v) * OMR.tr.x + (1 - u) * v * OMR.bl.x + u * v * OMR.br.x;
+  const y = (1 - u) * (1 - v) * OMR.tl.y + u * (1 - v) * OMR.tr.y + (1 - u) * v * OMR.bl.y + u * v * OMR.br.y;
+  return { x, y };
+}
+
+/** Raio de análise em pixels da imagem original */
+function omrRadiusPx() {
+  const cols    = omrNumCols();
+  const perCol  = omrPerCol();
+  const numAlts = OMR.gabarito?.alternativas || 5;
+  const topW  = Math.hypot((OMR.tr.x - OMR.tl.x) * OMR.imageW, (OMR.tr.y - OMR.tl.y) * OMR.imageH);
+  const leftH = Math.hypot((OMR.bl.x - OMR.tl.x) * OMR.imageW, (OMR.bl.y - OMR.tl.y) * OMR.imageH);
+  const altW  = (topW / cols) * OMR.altSpan / numAlts;
+  const rowH  = leftH / perCol;
+  return Math.min(altW, rowH) * OMR.circleRadius;
+}
+
+/** Coordenadas do centro de cada alternativa na imagem (pixels reais) */
+function omrCellCenter(qNum, altIdx) {
+  const cols    = omrNumCols();
+  const perCol  = omrPerCol();
+  const col     = Math.floor((qNum - 1) / perCol);
+  const row     = (qNum - 1) % perCol;
+  const numAlts = OMR.gabarito?.alternativas || 5;
+
+  const u = (col + OMR.numOffset + ((altIdx + 0.5) / numAlts) * OMR.altSpan) / cols;
+  const v = (row + 0.5) / perCol;
+  const pt = omrBilinear(u, v);
+
+  return {
+    x: pt.x * OMR.imageW,
+    y: pt.y * OMR.imageH
+  };
+}
+
+// ---- Seleção do gabarito -----------------------------------------------
+
+async function onOMRGabaritoChange() {
+  const id = parseInt(document.getElementById('omr-gabarito').value);
+  if (!id) { OMR.gabarito = null; document.getElementById('omr-gab-info').style.display='none'; return; }
+  OMR.gabarito = await dbGet('gabaritos', id);
+  document.getElementById('omr-gab-info').style.display = 'block';
+  document.getElementById('omr-gab-info-nome').textContent = OMR.gabarito.nome;
+  document.getElementById('omr-gab-info-detalhe').textContent =
+    `${OMR.gabarito.totalQuestoes} questões · alternativas ${LETTERS.slice(0, OMR.gabarito.alternativas).join(', ')} · ${OMR.gabarito.componentes.map(c => c.nome).join(', ')}`;
+  if (OMR.gabarito.provaId) {
+    const p = await dbGet('provas', OMR.gabarito.provaId);
+    if (p) document.getElementById('omr-prova-ref').value = p.nome;
+  } else {
+    document.getElementById('omr-prova-ref').value = '';
+  }
+}
+
+async function populateOMRGabaritoSelect() {
+  const gabaritos = await dbGetAll('gabaritos');
+  const sel = document.getElementById('omr-gabarito');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Selecione o gabarito —</option>' +
+    gabaritos.map(g => `<option value="${g.id}">${esc(g.nome)} (${g.totalQuestoes} questões)</option>`).join('');
+  if (cur) sel.value = cur;
+}
+
+// ---- Carregamento da imagem --------------------------------------------
+
+function loadOMRFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { toast('Selecione uma imagem (JPG, PNG, WEBP).', 'warning'); return; }
+  if (!validarOMRPreconditions()) return;
+  const url = URL.createObjectURL(file);
+  loadOMRImageFromURL(url);
+}
+
+function validarOMRPreconditions() {
+  if (!OMR.gabarito) { toast('Selecione o gabarito oficial antes de carregar a imagem.', 'warning'); return false; }
+  const cand = document.getElementById('omr-candidato').value.trim();
+  if (!cand) { toast('Informe o nome do candidato.', 'warning'); return false; }
+  return true;
+}
+
+function loadOMRImageFromURL(url) {
+  const img = new Image();
+  img.onload = () => {
+    OMR.image  = img;
+    OMR.imageW = img.naturalWidth;
+    OMR.imageH = img.naturalHeight;
+    OMR.detected = {};
+    OMR.userAnswers = {};
+
+    // Atualizar painel de informações
+    document.getElementById('omr-info-q').textContent    = OMR.gabarito.totalQuestoes;
+    document.getElementById('omr-info-a').textContent    = OMR.gabarito.alternativas;
+    document.getElementById('omr-info-c').textContent    = omrNumCols();
+    document.getElementById('omr-info-cand').textContent = document.getElementById('omr-candidato').value.trim();
+
+    // Mostrar canvas, esconder outros
+    document.getElementById('omr-config-card').style.display   = 'none';
+    document.getElementById('omr-canvas-card').style.display   = 'block';
+    document.getElementById('omr-results-card').style.display  = 'none';
+
+    setupOMRCanvas();
+    resetOMRHandles();
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = () => toast('Erro ao carregar a imagem.', 'error');
+  img.src = url;
+}
+
+// ---- Canvas e handles --------------------------------------------------
+
+function setupOMRCanvas() {
+  const canvas  = document.getElementById('omr-canvas');
+  const wrapper = document.getElementById('omr-canvas-wrapper');
+
+  // Dimensões responsivas
+  const maxW = (wrapper.clientWidth || 640) - 4;
+  const maxH = Math.min(620, window.innerHeight * 0.65);
+  const aspect = OMR.imageW / OMR.imageH;
+  let dW = maxW, dH = dW / aspect;
+  if (dH > maxH) { dH = maxH; dW = dH * aspect; }
+
+  canvas.width  = Math.round(dW);
+  canvas.height = Math.round(dH);
+  OMR.displayScale = dW / OMR.imageW;
+  OMR.canvas = canvas;
+  OMR.ctx    = canvas.getContext('2d');
+
+  // Remover listeners antigos antes de adicionar novos
+  const nc = canvas.cloneNode(true);
+  canvas.parentNode.replaceChild(nc, canvas);
+  OMR.canvas = nc;
+  OMR.ctx    = nc.getContext('2d');
+
+  nc.addEventListener('mousedown',  omrPointerDown);
+  nc.addEventListener('mousemove',  omrPointerMove);
+  nc.addEventListener('mouseup',    omrPointerUp);
+  nc.addEventListener('mouseleave', omrPointerUp);
+  nc.addEventListener('touchstart', e => { e.preventDefault(); omrPointerDown(e.touches[0]); }, { passive:false });
+  nc.addEventListener('touchmove',  e => { e.preventDefault(); omrPointerMove(e.touches[0]); }, { passive:false });
+  nc.addEventListener('touchend',   e => { e.preventDefault(); omrPointerUp(); },               { passive:false });
+
+  drawOMRFrame();
+}
+
+function resetOMRHandles() {
+  OMR.tl = { x:0.03, y:0.33 };
+  OMR.tr = { x:0.97, y:0.33 };
+  OMR.bl = { x:0.03, y:0.97 };
+  OMR.br = { x:0.97, y:0.97 };
+  if (OMR.canvas) drawOMRFrame();
+}
+
+function getCanvasPoint(e) {
+  const rect = OMR.canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (OMR.canvas.width  / rect.width),
+    y: (e.clientY - rect.top)  * (OMR.canvas.height / rect.height)
+  };
+}
+
+/** Converte fração (0-1) → pixel no canvas */
+function fracToCanvas(fx, fy) {
+  return {
+    x: fx * OMR.imageW * OMR.displayScale,
+    y: fy * OMR.imageH * OMR.displayScale
+  };
+}
+
+/** Converte pixel no canvas → fração (0-1) clampada */
+function canvasToFrac(cx, cy) {
+  return {
+    x: Math.max(0, Math.min(1, cx / (OMR.imageW * OMR.displayScale))),
+    y: Math.max(0, Math.min(1, cy / (OMR.imageH * OMR.displayScale)))
+  };
+}
+
+function nearHandle(px, py, hx, hy, r = 18) {
+  const c = fracToCanvas(hx, hy);
+  return Math.hypot(px - c.x, py - c.y) < r;
+}
+
+function omrPointerDown(e) {
+  const p = getCanvasPoint(e);
+  if      (nearHandle(p.x, p.y, OMR.tl.x, OMR.tl.y)) OMR.dragging = 'tl';
+  else if (nearHandle(p.x, p.y, OMR.tr.x, OMR.tr.y)) OMR.dragging = 'tr';
+  else if (nearHandle(p.x, p.y, OMR.bl.x, OMR.bl.y)) OMR.dragging = 'bl';
+  else if (nearHandle(p.x, p.y, OMR.br.x, OMR.br.y)) OMR.dragging = 'br';
+}
+
+function omrPointerMove(e) {
+  if (!OMR.dragging) return;
+  const p = getCanvasPoint(e);
+  const f = canvasToFrac(p.x, p.y);
+  OMR[OMR.dragging].x = f.x;
+  OMR[OMR.dragging].y = f.y;
+  drawOMRFrame();
+}
+
+function omrPointerUp() { OMR.dragging = null; }
+
+// ---- Renderização do canvas --------------------------------------------
+
+function drawOMRFrame() {
+  if (!OMR.ctx || !OMR.image) return;
+  const ctx = OMR.ctx;
+  const W = OMR.canvas.width, H = OMR.canvas.height;
+  const sc = OMR.displayScale;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(OMR.image, 0, 0, OMR.imageW * sc, OMR.imageH * sc);
+
+  const pTL = fracToCanvas(OMR.tl.x, OMR.tl.y);
+  const pTR = fracToCanvas(OMR.tr.x, OMR.tr.y);
+  const pBR = fracToCanvas(OMR.br.x, OMR.br.y);
+  const pBL = fracToCanvas(OMR.bl.x, OMR.bl.y);
+
+  // Escurecer fora do quadrilátero da grade
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, W, H);
+  ctx.moveTo(pTL.x, pTL.y);
+  ctx.lineTo(pBL.x, pBL.y);
+  ctx.lineTo(pBR.x, pBR.y);
+  ctx.lineTo(pTR.x, pTR.y);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(0,0,0,0.48)';
+  ctx.fill('evenodd');
+  ctx.restore();
+
+  // Overlay da grade
+  const numQ    = OMR.gabarito?.totalQuestoes || 20;
+  const numAlts = OMR.gabarito?.alternativas  || 5;
+  const cols    = omrNumCols();
+  const perCol  = omrPerCol();
+  const rCanvas = omrRadiusPx() * sc;
+
+  // Separadores de linhas
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+  ctx.lineWidth   = 0.6;
+  for (let row = 1; row < perCol; row++) {
+    const v = row / perCol;
+    const a = omrBilinear(0, v), b = omrBilinear(1, v);
+    ctx.beginPath();
+    ctx.moveTo(a.x * OMR.imageW * sc, a.y * OMR.imageH * sc);
+    ctx.lineTo(b.x * OMR.imageW * sc, b.y * OMR.imageH * sc);
+    ctx.stroke();
+  }
+
+  for (let q = 1; q <= numQ; q++) {
+    const det = OMR.detected[q];
+    for (let j = 0; j < numAlts; j++) {
+      const center = omrCellCenter(q, j);
+      const cx = center.x * sc;
+      const cy = center.y * sc;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, rCanvas, 0, Math.PI * 2);
+
+      if (det && !det.dupla && det.resposta === LETTERS[j]) {
+        ctx.fillStyle   = 'rgba(34,197,94,0.35)';
+        ctx.strokeStyle = '#16a34a';
+        ctx.lineWidth   = 2.5;
+      } else if (det?.dupla && det.scores?.[j] >= OMR.threshold) {
+        ctx.fillStyle   = 'rgba(239,68,68,0.28)';
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth   = 2;
+      } else {
+        ctx.fillStyle   = 'rgba(59,130,246,0.08)';
+        ctx.strokeStyle = 'rgba(59,130,246,0.65)';
+        ctx.lineWidth   = 1;
+      }
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  // Divisores de colunas de questões
+  for (let c = 1; c < cols; c++) {
+    const u = c / cols;
+    const top = omrBilinear(u, 0), bot = omrBilinear(u, 1);
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = 'rgba(250,204,21,0.75)';
+    ctx.lineWidth   = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(top.x * OMR.imageW * sc, top.y * OMR.imageH * sc);
+    ctx.lineTo(bot.x * OMR.imageW * sc, bot.y * OMR.imageH * sc);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Borda da grade (quadrilátero)
+  ctx.strokeStyle = '#3b82f6';
+  ctx.lineWidth   = 2;
+  ctx.beginPath();
+  ctx.moveTo(pTL.x, pTL.y);
+  ctx.lineTo(pTR.x, pTR.y);
+  ctx.lineTo(pBR.x, pBR.y);
+  ctx.lineTo(pBL.x, pBL.y);
+  ctx.closePath();
+  ctx.stroke();
+
+  // Handles nos 4 cantos
+  [pTL, pTR, pBL, pBR].forEach(pt => {
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
+    ctx.fillStyle   = '#1a56db'; ctx.fill();
+    ctx.strokeStyle = '#fff';    ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle   = '#fff';
+    ctx.font        = 'bold 11px sans-serif';
+    ctx.textAlign   = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('♦', pt.x, pt.y);
+  });
+}
+
+// ---- Algoritmo de detecção OMR -----------------------------------------
+
+/** Obtém ImageData em resolução original */
+function getOMRImageData() {
+  const oc  = document.createElement('canvas');
+  oc.width  = OMR.imageW;
+  oc.height = OMR.imageH;
+  oc.getContext('2d').drawImage(OMR.image, 0, 0);
+  return oc.getContext('2d').getImageData(0, 0, OMR.imageW, OMR.imageH);
+}
+
+/** Calcula razão de pixels escuros dentro de um círculo (coordenadas da imagem original) */
+function omrAnalyzeCircle(imgData, cx, cy, r) {
+  let dark = 0, total = 0;
+  const r2 = r * r;
+  const ri = Math.ceil(r);
+  for (let dy = -ri; dy <= ri; dy++) {
+    for (let dx = -ri; dx <= ri; dx++) {
+      if (dx * dx + dy * dy > r2) continue;
+      const px = Math.round(cx + dx);
+      const py = Math.round(cy + dy);
+      if (px < 0 || py < 0 || px >= imgData.width || py >= imgData.height) continue;
+      const idx  = (py * imgData.width + px) * 4;
+      const gray = 0.299 * imgData.data[idx] + 0.587 * imgData.data[idx+1] + 0.114 * imgData.data[idx+2];
+      if (gray < 140) dark++;
+      total++;
+    }
+  }
+  return total > 0 ? dark / total : 0;
+}
+
+/** Executa a detecção OMR e popula OMR.detected */
+function detectarOMR() {
+  if (!OMR.image || !OMR.gabarito) { toast('Carregue a imagem e selecione o gabarito.', 'warning'); return; }
+
+  toast('Analisando imagem… aguarde.', 'info', 2500);
+
+  // Usar setTimeout para liberar a UI antes do processamento pesado
+  setTimeout(() => {
+    try {
+      const imgData   = getOMRImageData();
+      const numQ      = OMR.gabarito.totalQuestoes;
+      const numAlts   = OMR.gabarito.alternativas;
+      const rAnalysis = omrRadiusPx();
+
+      OMR.detected    = {};
+      OMR.userAnswers = {};
+
+      for (let q = 1; q <= numQ; q++) {
+        // Analisar cada alternativa usando a mesma geometria bilinear do desenho
+        const ratios = [];
+        for (let j = 0; j < numAlts; j++) {
+          const center = omrCellCenter(q, j);
+          ratios.push(omrAnalyzeCircle(imgData, center.x, center.y, rAnalysis));
+        }
+
+        // Contraste relativo à própria questão para compensar sombras/iluminação desigual entre colunas
+        const minRatio = Math.min(...ratios);
+        const scores   = ratios.map(r => r - minRatio);
+        const maxScore = Math.max(...scores);
+        const maxIdx   = scores.indexOf(maxScore);
+        const marked   = scores.filter(s => s >= OMR.threshold).length;
+        const dupla    = marked > 1;
+
+        let resposta = '';
+        if (maxScore >= OMR.threshold) resposta = LETTERS[maxIdx];
+
+        OMR.detected[q]    = { resposta, confidence: maxScore, dupla, ratios, scores };
+        OMR.userAnswers[q] = resposta;
+      }
+
+      drawOMRFrame();
+      renderOMRReview();
+      document.getElementById('omr-results-card').style.display = 'block';
+      document.getElementById('omr-results-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      const nDet   = Object.values(OMR.detected).filter(d => d.resposta && !d.dupla).length;
+      const nBlank = Object.values(OMR.detected).filter(d => !d.resposta).length;
+      const nDupla = Object.values(OMR.detected).filter(d => d.dupla).length;
+      toast(`Detecção concluída: ${nDet} detectada(s), ${nBlank} em branco, ${nDupla} dupla(s). Revise antes de salvar.`, 'success', 6000);
+
+    } catch(err) {
+      toast('Erro na detecção: ' + err.message, 'error');
+      console.error(err);
+    }
+  }, 80);
+}
+
+// ---- Renderização do painel de revisão ---------------------------------
+
+function renderOMRReview() {
+  const numQ    = OMR.gabarito?.totalQuestoes || 0;
+  const numAlts = OMR.gabarito?.alternativas  || 5;
+  const letras  = LETTERS.slice(0, numAlts);
+
+  // Mapa questão → componente
+  const qComp = {};
+  for (const comp of (OMR.gabarito?.componentes || []))
+    for (const q of comp.questoes) qComp[q.numero] = comp.nome;
+
+  // Sumário
+  const dets   = Object.values(OMR.detected);
+  const nDet   = dets.filter(d => d.resposta && !d.dupla).length;
+  const nBlank = dets.filter(d => !d.resposta).length;
+  const nDupla = dets.filter(d => d.dupla).length;
+  const nTotal = numQ;
+
+  document.getElementById('omr-detection-summary').innerHTML = `
+    <div class="grid-4">
+      <div class="stat-card"><div class="stat-icon blue" style="font-size:1.2rem">🔍</div><div class="stat-info"><div class="stat-value">${nTotal}</div><div class="stat-label">Total</div></div></div>
+      <div class="stat-card"><div class="stat-icon green" style="font-size:1.2rem">✅</div><div class="stat-info"><div class="stat-value">${nDet}</div><div class="stat-label">Detectadas</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:var(--gray-100);font-size:1.2rem">○</div><div class="stat-info"><div class="stat-value">${nBlank}</div><div class="stat-label">Em Branco</div></div></div>
+      <div class="stat-card"><div class="stat-icon red" style="font-size:1.2rem">⚠️</div><div class="stat-info"><div class="stat-value">${nDupla}</div><div class="stat-label">Dupla Marcação</div></div></div>
+    </div>
+  `;
+
+  const grid = document.getElementById('omr-review-grid');
+  grid.innerHTML = '';
+  let lastComp = '';
+
+  for (let q = 1; q <= numQ; q++) {
+    const det     = OMR.detected[q]    || { resposta:'', confidence:0, dupla:false, ratios:[] };
+    const userAns = OMR.userAnswers[q] || '';
+    const comp    = qComp[q];
+
+    // Cabeçalho de componente
+    if (comp && comp !== lastComp) {
+      lastComp = comp;
+      const h = document.createElement('div');
+      h.style.cssText = 'grid-column:1/-1;font-weight:700;font-size:.82rem;color:var(--primary);padding:5px 8px;background:var(--primary-light);border-radius:4px;margin-top:6px';
+      h.textContent = comp;
+      grid.appendChild(h);
+    }
+
+    // Determinar classe visual do card
+    const autoDetected  = det.resposta !== '' && userAns === det.resposta;
+    const manualEdited  = userAns !== det.resposta;
+    const rowClass = det.dupla ? 'dupla' : !userAns ? 'blank' : manualEdited ? 'manual-corrected' : 'auto-detected';
+
+    // Badge de confiança
+    const confPct = Math.round((det.confidence || 0) * 100);
+    const confCls = confPct >= 25 ? 'conf-high' : confPct >= 10 ? 'conf-mid' : 'conf-low';
+    const confLabel = det.resposta
+      ? `<span class="conf-badge ${confCls}">${confPct}% conf.</span>`
+      : '';
+
+    // Status info
+    let statusInfo = '';
+    if (det.dupla)      statusInfo = '<span style="color:var(--danger);font-weight:600">⚠️ Dupla marcação</span>';
+    else if (!det.resposta) statusInfo = '<span style="color:var(--gray-500)">○ Em branco</span>';
+    else statusInfo = confLabel;
+
+    const div = document.createElement('div');
+    div.className = `omr-review-row ${rowClass}`;
+    div.id = `omr-row-${q}`;
+
+    div.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">
+        <span style="width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0">${q}</span>
+        <span style="font-size:.78rem">${statusInfo}</span>
+        ${manualEdited && det.resposta ? `<span style="font-size:.72rem;color:var(--warning);margin-left:auto">✏️ editado</span>` : ''}
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+        ${letras.map(l => {
+          const jIdx = letras.indexOf(l);
+          const isDoubleMarked = det.dupla && (det.scores?.[jIdx] ?? det.ratios?.[jIdx] ?? 0) >= OMR.threshold && l !== userAns;
+          return `<button class="omr-alt-btn ${userAns===l?'selected':''} ${isDoubleMarked?'dupla-mark':''}"
+                          id="omr-btn-${q}-${l}"
+                          onclick="omrSelectAnswer(${q},'${l}')"
+                          title="Razão de preenchimento: ${Math.round((det.ratios?.[jIdx]||0)*100)}%">
+                   ${l}
+                 </button>`;
+        }).join('')}
+        <button class="omr-blank-btn ${!userAns?'selected':''}"
+                id="omr-btn-${q}-branco"
+                onclick="omrSelectAnswer(${q},'')"
+                title="Marcar como em branco">EM BRANCO</button>
+      </div>
+    `;
+    grid.appendChild(div);
+  }
+}
+
+/** Atualiza a seleção de resposta de uma questão na revisão */
+function omrSelectAnswer(q, letra) {
+  OMR.userAnswers[q]  = letra;
+  const det           = OMR.detected[q] || {};
+  const autoDetected  = letra !== '' && letra === det.resposta;
+  const manualEdited  = letra !== (det.resposta || '');
+  const rowClass      = det.dupla && autoDetected ? 'dupla'
+    : !letra ? 'blank'
+    : manualEdited ? 'manual-corrected'
+    : 'auto-detected';
+
+  const row = document.getElementById(`omr-row-${q}`);
+  if (!row) return;
+  row.className = `omr-review-row ${rowClass}`;
+
+  // Atualizar estado visual dos botões
+  const numAlts = OMR.gabarito?.alternativas || 5;
+  LETTERS.slice(0, numAlts).forEach(l => {
+    const btn = document.getElementById(`omr-btn-${q}-${l}`);
+    if (btn) btn.classList.toggle('selected', l === letra);
+  });
+  const blancoBtn = document.getElementById(`omr-btn-${q}-branco`);
+  if (blancoBtn) blancoBtn.classList.toggle('selected', !letra);
+}
+
+// ---- Finalizar correção por imagem ------------------------------------
+
+async function finalizarCorrecaoIMG() {
+  const candidato = document.getElementById('omr-candidato').value.trim();
+  const turma     = document.getElementById('omr-turma').value.trim();
+  if (!candidato)    { toast('Informe o nome do candidato.', 'warning'); return; }
+  if (!OMR.gabarito) { toast('Nenhum gabarito selecionado.', 'error');   return; }
+
+  // Montar objeto de respostas no mesmo formato da correção manual
+  const respostas = {};
+  for (const comp of OMR.gabarito.componentes) {
+    for (const q of comp.questoes) {
+      respostas[q.numero] = {
+        resposta:   OMR.userAnswers[q.numero] || '',
+        gabarito:   q.resposta,
+        valor:      q.valor || 1,
+        componente: comp.nome,
+        anulada:    false
+      };
+    }
+  }
+
+  const resultado = calcularNota(respostas, OMR.gabarito);
+  const correcao  = {
+    candidato, turma,
+    gabaritoId:   OMR.gabarito.id,
+    gabaritoNome: OMR.gabarito.nome,
+    provaId:      OMR.gabarito.provaId || null,
+    respostas, nota: resultado.notaFinal, resultado,
+    metodo: 'imagem',
+    data: new Date().toISOString()
+  };
+
+  try {
+    const id = await dbAdd('correcoes', correcao);
+    toast('Correção por imagem salva com sucesso!', 'success');
+    mostrarResultadoDetalhado({ ...correcao, id });
+    voltarOMRConfig();
+    switchTab('correcao', 'historico');
+    renderCorrecaoHistorico();
+  } catch(e) {
+    toast('Erro ao salvar: ' + e.message, 'error');
+  }
+}
+
+// ---- Navegação interna -------------------------------------------------
+
+function voltarOMRConfig() {
+  document.getElementById('omr-config-card').style.display   = 'block';
+  document.getElementById('omr-canvas-card').style.display   = 'none';
+  document.getElementById('omr-results-card').style.display  = 'none';
+  OMR.detected    = {};
+  OMR.userAnswers = {};
+  OMR.image       = null;
+  document.getElementById('omr-file').value = '';
+}
+
+function voltarOMRCanvas() {
+  document.getElementById('omr-results-card').style.display = 'none';
+}
+
+// ---- Câmera ------------------------------------------------------------
+
+async function toggleOMRCamera() {
+  const area = document.getElementById('omr-camera-area');
+  if (OMR.cameraStream) {
+    stopOMRCamera(); return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+    });
+    OMR.cameraStream = stream;
+    const video = document.getElementById('omr-video');
+    video.srcObject = stream;
+    area.style.display = 'block';
+    document.getElementById('omr-camera-btn').textContent = '📷 Parar Câmera';
+  } catch(e) {
+    toast('Câmera não disponível: ' + (e.message || 'permissão negada'), 'error');
+  }
+}
+
+function stopOMRCamera() {
+  if (OMR.cameraStream) {
+    OMR.cameraStream.getTracks().forEach(t => t.stop());
+    OMR.cameraStream = null;
+  }
+  document.getElementById('omr-camera-area').style.display = 'none';
+  document.getElementById('omr-camera-btn').textContent = '📷 Usar Câmera';
+}
+
+function captureOMRCamera() {
+  if (!validarOMRPreconditions()) return;
+  const video = document.getElementById('omr-video');
+  if (!video.videoWidth) { toast('Câmera ainda carregando…', 'warning'); return; }
+  const oc = document.createElement('canvas');
+  oc.width  = video.videoWidth;
+  oc.height = video.videoHeight;
+  oc.getContext('2d').drawImage(video, 0, 0);
+  stopOMRCamera();
+  loadOMRImageFromURL(oc.toDataURL('image/jpeg', 0.95));
+  toast('Foto capturada! Ajuste a grade e clique em Detectar.', 'success');
+}
+
+/** Configura drag-and-drop para a zona OMR */
+function setupOMRDropZone() {
+  setupDropZone('omr-drop', 'omr-file', loadOMRFile);
 }
 
 // Iniciar quando o DOM estiver pronto
